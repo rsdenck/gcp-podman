@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google Cloud Platform — Interactive Console Replica</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Google+Sans:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" />
+  <style>
+    :root {
+      --gcp-blue: #1a73e8;
+      --gcp-blue-hover: #1765cc;
+      --gcp-blue-light: #e8f0fe;
+      --gcp-text-primary: #202124;
+      --gcp-text-secondary: #5f6368;
+      --gcp-border: #dadce0;
+      --gcp-bg: #f8f9fa;
+      --gcp-surface: #ffffff;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      color: var(--gcp-text-primary);
+      background-color: var(--gcp-bg);
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .font-google {
+      font-family: 'Google Sans', 'Roboto', sans-serif;
+    }
+
+    .font-mono-code {
+      font-family: 'Roboto Mono', monospace;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      vertical-align: middle;
+    }
+
+    .material-symbols-outlined.filled {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #dadce0;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #bdc1c6;
+    }
+
+    /* Drawer Animation */
+    .nav-drawer {
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Table row hover */
+    .gcp-table-row:hover {
+      background-color: #f1f3f4;
+    }
+
+    /* Toast notification */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideUp 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="h-12 bg-white border-b border-[#dadce0] flex items-center justify-between px-2 z-40 shrink-0 shadow-[0_1px_2px_rgba(60,64,67,0.1)]">
+    <!-- Left Section: Hamburger, Logo, Project Selector -->
+    <div class="flex items-center space-x-2">
+      <button id="menu-toggle-btn" onclick="toggleDrawer()" title="Navigation menu" class="p-2 rounded-full hover:bg-gray-100 text-[#5f6368] focus:outline-none">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+
+      <div onclick="navigateTo('dashboard')" class="flex items-center space-x-1.5 cursor-pointer pr-2">
+        <!-- Google Cloud SVG Mark -->
+        <svg class="w-6 h-6" viewBox="0 0 24 24">
+          <path fill="#EA4335" d="M15.4 8.2l2.5-2.5C16.3 4.3 14.3 3.5 12 3.5c-3.9 0-7.2 2.6-8.2 6.2.8-.3 1.7-.5 2.7-.5 1.1 0 2.1.2 3 .6.8-1.4 2.3-2.3 4-2.3.7 0 1.4.2 1.9.7z"/>
+          <path fill="#4285F4" d="M20.2 10.6c-.4-1.9-1.5-3.6-3.1-4.7l-2.5 2.5c.9.7 1.5 1.8 1.5 3.1v.5h2c1.4 0 2.5 1.1 2.5 2.5s-1.1 2.5-2.5 2.5h-6.5v3.5h6.5c3.3 0 6-2.7 6-6 0-3.1-2.3-5.6-5.4-5.9z"/>
+          <path fill="#34A853" d="M6.5 20.5h5.1V17H6.5c-1.4 0-2.5-1.1-2.5-2.5 0-1.3 1-2.4 2.3-2.5l.6-3.4C3.5 9 1 11.8 1 15c0 3 2.5 5.5 5.5 5.5z"/>
+          <path fill="#FBBC05" d="M6.5 8.6c-.9 0-1.8.2-2.7.5-.4 1.3-.3 2.8.2 4.1l2.7-2.1c-.1-.2-.2-.4-.2-.7 0-1 .8-1.8 1.8-1.8.3 0 .5.1.7.2l2.1-2.7c-1.3-.5-2.9-.6-4.6-.5z"/>
+        </svg>
+        <span class="font-google text-[18px] text-[#5f6368] tracking-tight hidden sm:inline">Google <span class="font-normal">Cloud</span></span>
+      </div>
+
+      <!-- Project Picker Button -->
+      <div class="relative">
+        <button onclick="toggleProjectModal()" class="flex items-center space-x-2 px-3 py-1 border border-[#dadce0] rounded hover:bg-gray-50 text-sm font-medium text-[#3c4043] transition">
+          <span class="material-symbols-outlined text-[#5f6368] text-[18px]">workspaces</span>
+          <span id="current-project-name" class="max-w-[140px] sm:max-w-[200px] truncate">prod-core-infrastructure</span>
+          <span class="material-symbols-outlined text-[#5f6368] text-[18px]">arrow_drop_down</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Section: Omnibox Search -->
+    <div class="flex-1 max-w-2xl mx-4 relative">
+      <div class="flex items-center bg-[#f1f3f4] focus-within:bg-white focus-within:shadow-md border border-transparent focus-within:border-[#dadce0] rounded-lg px-3 py-1.5 transition">
+        <span class="material-symbols-outlined text-[#5f6368] mr-2">search</span>
+        <input id="global-search-input" type="text" placeholder="Search (/) for resources, docs, products, and more" class="bg-transparent w-full text-sm focus:outline-none text-[#202124]" oninput="handleGlobalSearch(this.value)" onfocus="handleGlobalSearch(this.value)" />
+        <kbd class="hidden md:inline-block text-xs text-[#5f6368] bg-white border border-[#dadce0] rounded px-1.5 py-0.5">/</kbd>
+      </div>
+      <!-- Search Results Dropdown -->
+      <div id="global-search-dropdown" class="hidden absolute left-0 right-0 top-11 bg-white border border-[#dadce0] rounded-lg shadow-xl max-h-96 overflow-y-auto z-50">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+
+    <!-- Right Section: Utility Icons -->
+    <div class="flex items-center space-x-1 text-[#5f6368]">
+      <button onclick="toggleGeminiPanel()" title="Gemini Cloud Assist" class="p-2 rounded-full hover:bg-blue-50 text-[#1a73e8] flex items-center space-x-1 transition">
+        <span class="material-symbols-outlined">spark</span>
+      </button>
+      <button onclick="toggleCloudShell()" title="Activate Cloud Shell" class="p-2 rounded-full hover:bg-gray-100 transition">
+        <span class="material-symbols-outlined">terminal</span>
+      </button>
+      <button onclick="showToast('All Google Cloud services are operating normally across 40 regions.')" title="Service Health" class="p-2 rounded-full hover:bg-gray-100 hidden sm:inline-flex transition">
+        <span class="material-symbols-outlined">check_circle</span>
+      </button>
+      <button onclick="toggleNotifications()" title="Notifications" class="p-2 rounded-full hover:bg-gray-100 relative transition">
+        <span class="material-symbols-outlined">notifications</span>
+        <span id="notif-badge" class="absolute top-1.5 right-1.5 w-2 h-2 bg-[#1a73e8] rounded-full"></span>
+      </button>
+      <button onclick="navigateTo('iam')" title="Settings & IAM" class="p-2 rounded-full hover:bg-gray-100 hidden md:inline-flex transition">
+        <span class="material-symbols-outlined">settings</span>
+      </button>
+      <button onclick="showToast('Signed in as architect@enterprise-cloud.io (Organization Admin)')" class="ml-1 w-8 h-8 rounded-full bg-[#1a73e8] text-white font-google font-medium text-sm flex items-center justify-center shadow-sm hover:opacity-90">
+        A
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE BODY -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- FULL PRODUCT NAVIGATION DRAWER (OVERLAY + PINNABLE) -->
+    <div id="nav-drawer-backdrop" onclick="toggleDrawer(false)" class="hidden fixed inset-0 bg-black/25 z-30"></div>
+    <aside id="nav-drawer" class="fixed top-12 bottom-0 left-0 w-72 bg-white border-r border-[#dadce0] z-30 transform -translate-x-full nav-drawer flex flex-col shadow-xl">
+      <div class="p-3 border-b border-[#dadce0] flex items-center justify-between">
+        <span class="font-google font-medium text-sm text-[#202124]">All Products & Services</span>
+        <button onclick="toggleDrawer(false)" class="p-1 rounded hover:bg-gray-100 text-[#5f6368]">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      <div class="p-2 border-b border-[#dadce0]">
+        <input type="text" id="drawer-filter" placeholder="Filter products..." oninput="renderDrawerMenu(this.value)" class="w-full px-3 py-1.5 text-xs border border-[#dadce0] rounded focus:outline-none focus:border-[#1a73e8]">
+      </div>
+      <div id="drawer-menu-list" class="flex-1 overflow-y-auto py-2">
+        <!-- Populated by JS -->
+      </div>
+      <div class="p-3 border-t border-[#dadce0] bg-gray-50 flex justify-between items-center text-xs text-[#1a73e8] font-medium">
+        <button onclick="navigateTo('all-products'); toggleDrawer(false);" class="hover:underline flex items-center">
+          <span class="material-symbols-outlined text-[16px] mr-1">apps</span> View Complete Service Directory (40+)
+        </button>
+      </div>
+    </aside>
+
+    <!-- PINNED LEFT SUB-SIDEBAR (CONTEXTUAL TO CURRENT SERVICE) -->
+    <aside id="service-sidebar" class="w-60 bg-white border-r border-[#dadce0] hidden lg:flex flex-col shrink-0">
+      <div id="service-sidebar-header" class="h-12 px-4 border-b border-[#dadce0] flex items-center space-x-2.5">
+        <!-- Current service icon & title -->
+      </div>
+      <div id="service-sidebar-links" class="flex-1 overflow-y-auto py-2 space-y-0.5">
+        <!-- Sub-navigation items -->
+      </div>
+      <div class="p-3 border-t border-[#dadce0] text-xs text-[#5f6368]">
+        <button onclick="navigateTo('all-products')" class="flex items-center space-x-2 text-[#1a73e8] hover:underline font-medium">
+          <span class="material-symbols-outlined text-[18px]">grid_view</span>
+          <span>All GCP Products</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CENTER CONTENT AREA -->
+    <main class="flex-1 flex flex-col overflow-hidden bg-[#f8f9fa]">
+      <!-- Secondary Action Toolbar -->
+      <div id="action-toolbar" class="h-12 bg-white border-b border-[#dadce0] px-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center space-x-3 overflow-x-auto">
+          <h1 id="page-title" class="font-google text-[18px] font-normal text-[#202124] whitespace-nowrap">Welcome</h1>
+          <div id="toolbar-buttons" class="flex items-center space-x-1">
+            <!-- Contextual action buttons like + CREATE INSTANCE -->
+          </div>
+        </div>
+        <div class="flex items-center space-x-2 shrink-0">
+          <button onclick="refreshCurrentView()" title="Refresh" class="p-1.5 rounded hover:bg-gray-100 text-[#1a73e8] flex items-center text-xs font-medium">
+            <span class="material-symbols-outlined text-[18px] mr-1">refresh</span>
+            <span class="hidden sm:inline">REFRESH</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Scrollable Canvas -->
+      <div id="main-canvas" class="flex-1 overflow-y-auto p-4 md:p-6">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- BOTTOM CLOUD SHELL TERMINAL DRAWER -->
+      <div id="cloud-shell-drawer" class="hidden h-72 bg-[#1e1e1e] text-gray-200 border-t-2 border-[#1a73e8] flex flex-col shrink-0 z-20">
+        <div class="h-9 bg-[#2d2d2d] px-4 flex items-center justify-between border-b border-gray-700 text-xs">
+          <div class="flex items-center space-x-3">
+            <span class="flex items-center text-white font-medium">
+              <span class="material-symbols-outlined text-[16px] mr-1.5 text-green-400">terminal</span>
+              Cloud Shell Terminal
+            </span>
+            <span class="bg-[#3c4043] text-gray-300 px-2 py-0.5 rounded font-mono-code">prod-core-infrastructure</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <button onclick="runShellCommand('gcloud projects list')" class="hover:text-white px-2 py-0.5 rounded hover:bg-gray-700">projects list</button>
+            <button onclick="runShellCommand('gcloud compute instances list')" class="hover:text-white px-2 py-0.5 rounded hover:bg-gray-700">compute list</button>
+            <button onclick="runShellCommand('kubectl get pods -A')" class="hover:text-white px-2 py-0.5 rounded hover:bg-gray-700">kubectl pods</button>
+            <button onclick="toggleCloudShell(false)" class="p-1 hover:bg-gray-700 rounded text-gray-400 hover:text-white">
+              <span class="material-symbols-outlined text-[16px]">close</span>
+            </button>
+          </div>
+        </div>
+        <div id="shell-output" class="flex-1 p-3 font-mono-code text-xs overflow-y-auto space-y-1.5 leading-relaxed">
+          <div class="text-gray-400">Welcome to Google Cloud Shell! Type <span class="text-green-400">help</span> to see available gcloud, kubectl, bq, and gsutil commands.</div>
+          <div class="text-gray-400">Your Cloud Platform project in this session is set to <span class="text-yellow-300">prod-core-infrastructure</span>.</div>
+        </div>
+        <div class="p-2 bg-[#1e1e1e] border-t border-gray-800 flex items-center font-mono-code text-xs">
+          <span class="text-green-400 mr-2">architect@cloudshell:~ (prod-core-infrastructure)$</span>
+          <input id="shell-input" type="text" class="flex-1 bg-transparent text-white focus:outline-none" placeholder="Enter gcloud command..." onkeydown="handleShellKey(event)">
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT SLIDE-OVER PANEL: GEMINI CLOUD ASSIST / SERVICE INSPECTOR / NOTIFICATIONS -->
+    <aside id="right-panel" class="hidden w-80 sm:w-96 bg-white border-l border-[#dadce0] flex flex-col shrink-0 z-20 shadow-lg">
+      <div class="h-12 px-4 border-b border-[#dadce0] flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <span id="right-panel-icon" class="material-symbols-outlined text-[#1a73e8]">spark</span>
+          <h2 id="right-panel-title" class="font-google font-medium text-sm text-[#202124]">Gemini Cloud Assist</h2>
+        </div>
+        <button onclick="closeRightPanel()" class="p-1 rounded hover:bg-gray-100 text-[#5f6368]">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      <div id="right-panel-content" class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- PROJECT SELECTOR MODAL -->
+  <div id="project-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col">
+      <div class="px-6 py-4 border-b border-[#dadce0] flex items-center justify-between">
+        <h3 class="font-google text-lg font-medium text-[#202124]">Select a project</h3>
+        <button onclick="toggleProjectModal(false)" class="text-[#5f6368] hover:bg-gray-100 p-1 rounded-full">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="p-4 bg-[#f8f9fa] border-b border-[#dadce0] flex justify-between items-center">
+        <span class="text-xs text-[#5f6368] font-medium uppercase tracking-wider">Organization: enterprise-cloud.io</span>
+        <button onclick="createNewProject()" class="text-xs font-medium text-[#1a73e8] hover:bg-blue-50 px-3 py-1.5 rounded border border-[#dadce0] bg-white">
+          + NEW PROJECT
+        </button>
+      </div>
+      <div class="max-h-80 overflow-y-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-[#dadce0] text-xs text-[#5f6368] bg-gray-50">
+              <th class="py-2.5 px-6 font-medium">Name</th>
+              <th class="py-2.5 px-6 font-medium">ID</th>
+              <th class="py-2.5 px-6 font-medium">Environment</th>
+            </tr>
+          </thead>
+          <tbody id="project-list-tbody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESOURCE CREATION / INSPECTION MODAL -->
+  <div id="action-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-2xl w-full max-w-xl overflow-hidden flex flex-col">
+      <div class="px-6 py-4 border-b border-[#dadce0] flex items-center justify-between">
+        <h3 id="action-modal-title" class="font-google text-lg font-medium text-[#202124]">Create Resource</h3>
+        <button onclick="closeActionModal()" class="text-[#5f6368] hover:bg-gray-100 p-1 rounded-full">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div id="action-modal-body" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        <!-- Dynamic form -->
+      </div>
+      <div class="px-6 py-3 bg-gray-50 border-t border-[#dadce0] flex justify-end space-x-2">
+        <button onclick="closeActionModal()" class="px-4 py-2 text-xs font-medium text-[#5f6368] hover:bg-gray-200 rounded">CANCEL</button>
+        <button id="action-modal-submit" class="px-4 py-2 text-xs font-medium bg-[#1a73e8] text-white hover:bg-[#1765cc] rounded shadow-sm">CREATE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-4 left-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // STATE & COMPREHENSIVE GCP SERVICE CATALOG
+    // =========================================================================
+    const state = {
+      currentService: 'dashboard',
+      currentSubView: 'overview',
+      pinnedServices: ['compute', 'gke', 'cloudrun', 'storage', 'bigquery', 'vertexai', 'vpc', 'iam', 'billing'],
+      projects: [
+        { name: 'prod-core-infrastructure', id: 'prod-core-infra-4012', number: '849201948210', env: 'Production', region: 'us-central1' },
+        { name: 'ai-ml-vertex-studio', id: 'ai-ml-vertex-9921', number: '391029384712', env: 'Production', region: 'us-east4' },
+        { name: 'analytics-data-warehouse', id: 'analytics-dw-3301', number: '551928374650', env: 'Production', region: 'us-central1' },
+        { name: 'staging-microservices', id: 'staging-ms-1104', number: '102938475610', env: 'Staging', region: 'europe-west1' }
+      ],
+      activeProjectIndex: 0,
+      vms: [
+        { name: 'prod-api-gateway-01', zone: 'us-central1-a', machine: 'e2-standard-4', internalIp: '10.128.0.2', externalIp: '34.135.88.14', status: 'RUNNING', os: 'Debian 12' },
+        { name: 'prod-worker-node-01', zone: 'us-central1-b', machine: 'n2-standard-8', internalIp: '10.128.0.3', externalIp: '35.224.19.201', status: 'RUNNING', os: 'Ubuntu 24.04 LTS' },
+        { name: 'gpu-inference-node-01', zone: 'us-central1-a', machine: 'a2-highgpu-1g', internalIp: '10.128.0.9', externalIp: '34.68.112.45', status: 'RUNNING', os: 'Deep Learning VM' },
+        { name: 'legacy-batch-processor', zone: 'us-east1-b', machine: 'e2-medium', internalIp: '10.142.0.5', externalIp: 'None', status: 'STOPPED', os: 'CentOS Stream 9' }
+      ],
+      gkeClusters: [
+        { name: 'prod-gke-autopilot-us', mode: 'Autopilot', location: 'us-central1', version: '1.31.1-gke.1846000', nodes: 14, vcpus: 56, memory: '224 GB', status: 'RUNNING' },
+        { name: 'ml-serving-standard-cluster', mode: 'Standard', location: 'us-east4', version: '1.30.5-gke.1443001', nodes: 6, vcpus: 48, memory: '192 GB', status: 'RUNNING' }
+      ],
+      cloudRunServices: [
+        { name: 'checkout-service-api', region: 'us-central1', url: 'https://checkout-service-api-84920.a.run.app', ingress: 'All', cpu: '2 vCPU', memory: '1 GiB', requestsPerSec: '142 req/s', status: 'Healthy' },
+        { name: 'webhook-event-processor', region: 'us-central1', url: 'https://webhook-event-84920.a.run.app', ingress: 'Internal', cpu: '1 vCPU', memory: '512 MiB', requestsPerSec: '38 req/s', status: 'Healthy' },
+        { name: 'pdf-invoice-generator', region: 'europe-west1', url: 'https://pdf-invoice-84920.ew.r.appspot.com', ingress: 'All', cpu: '4 vCPU', memory: '4 GiB', requestsPerSec: '12 req/s', status: 'Healthy' }
+      ],
+      buckets: [
+        { name: 'prod-enterprise-data-lake-raw', location: 'US (multi-region)', storageClass: 'Standard', size: '14.8 TB', objects: '1,482,910', publicAccess: 'Not public' },
+        { name: 'vertex-ai-model-artifacts', location: 'us-central1', storageClass: 'Standard', size: '2.4 TB', objects: '48,210', publicAccess: 'Not public' },
+        { name: 'compliance-audit-archives', location: 'US (multi-region)', storageClass: 'Archive', size: '89.2 TB', objects: '9,102,440', publicAccess: 'Not public' },
+        { name: 'public-cdn-static-assets', location: 'US (multi-region)', storageClass: 'Standard', size: '184 GB', objects: '19,402', publicAccess: 'Subject to object ACLs' }
+      ],
+      bigqueryDatasets: [
+        { dataset: 'analytics_prod_events', tables: 24, location: 'US', totalRows: '4.82 Billion', size: '1.94 TB', lastModified: '2 mins ago' },
+        { dataset: 'finance_ledger_warehouse', tables: 12, location: 'US', totalRows: '310 Million', size: '142 GB', lastModified: '1 hour ago' },
+        { dataset: 'ml_feature_store_v3', tables: 8, location: 'us-central1', totalRows: '920 Million', size: '410 GB', lastModified: '14 mins ago' }
+      ],
+      vertexModels: [
+        { name: 'gemini-2.5-pro-enterprise', type: 'Foundation Model (MaaS)', endpoint: 'us-central1-aiplatform.googleapis.com', latency: '210 ms', status: 'Deployed' },
+        { name: 'churn-prediction-xgboost-v4', type: 'Custom Tabular', endpoint: 'projects/84920/endpoints/49102', latency: '18 ms', status: 'Deployed' },
+        { name: 'multimodal-doc-extractor', type: 'Fine-tuned Gemini', endpoint: 'projects/84920/endpoints/88219', latency: '340 ms', status: 'Deployed' }
+      ],
+      iamMembers: [
+        { principal: 'architect@enterprise-cloud.io', name: 'Lead Cloud Architect', roles: ['Owner', 'Organization Administrator'] },
+        { principal: 'terraform-ci-sa@prod-core-infra-4012.iam.gserviceaccount.com', name: 'Terraform Deployment SA', roles: ['Editor', 'Kubernetes Engine Admin', 'Storage Admin'] },
+        { principal: 'data-science-team@enterprise-cloud.io', name: 'Data Science Group', roles: ['BigQuery Data Editor', 'Vertex AI User'] },
+        { principal: 'secops-auditor@enterprise-cloud.io', name: 'Security Operations', roles: ['Security Reviewer', 'Viewer'] }
+      ]
+    };
+
+    // COMPLETE CATALOG OF GCP SERVICES ACROSS ALL CATEGORIES
+    const GCP_SERVICES = [
+      // Management & Core
+      { id: 'dashboard', name: 'Cloud Overview', category: 'Management', icon: 'dashboard', color: '#1a73e8', tagline: 'Unified project health, resource inventory, billing summary, and active APIs.', subLinks: ['Dashboard', 'Activity', 'Recommendations'] },
+      { id: 'iam', name: 'IAM & Admin', category: 'Management', icon: 'admin_panel_settings', color: '#1a73e8', tagline: 'Fine-grained identity, access control, service accounts, and organization policies.', subLinks: ['IAM', 'Service Accounts', 'Organization Policies', 'Audit Logs'] },
+      { id: 'billing', name: 'Billing', category: 'Management', icon: 'payments', color: '#1a73e8', tagline: 'Real-time cloud cost management, budgets, alerts, and FinOps optimization.', subLinks: ['Overview', 'Cost Table', 'Budgets & Alerts', 'Pricing Calculator'] },
+      { id: 'apis', name: 'APIs & Services', category: 'Management', icon: 'api', color: '#1a73e8', tagline: 'Enable, monitor, and manage credentials for 400+ Google Cloud APIs.', subLinks: ['Enabled APIs', 'Library', 'Credentials', 'OAuth Consent'] },
+
+      // Compute
+      { id: 'compute', name: 'Compute Engine', category: 'Compute', icon: 'dns', color: '#1a73e8', tagline: 'High-performance, scalable virtual machines running in Google’s global data centers.', subLinks: ['VM Instances', 'Instance Templates', 'Machine Images', 'Disks & Snapshots'] },
+      { id: 'gke', name: 'Kubernetes Engine (GKE)', category: 'Compute', icon: 'hub', color: '#1a73e8', tagline: 'Enterprise-grade managed Kubernetes with Autopilot and Standard modes.', subLinks: ['Clusters', 'Workloads', 'Services & Ingress', 'Fleet Management'] },
+      { id: 'cloudrun', name: 'Cloud Run', category: 'Compute', icon: 'rocket_launch', color: '#1a73e8', tagline: 'Fully managed serverless platform for containerized apps and jobs that scale to zero.', subLinks: ['Services', 'Jobs', 'Worker Pools', 'Integrations'] },
+      { id: 'functions', name: 'Cloud Run Functions', category: 'Compute', icon: 'functions', color: '#1a73e8', tagline: 'Event-driven serverless functions triggered by HTTP, Pub/Sub, or Cloud Storage.', subLinks: ['Functions List', 'Eventarc Triggers', 'Execution Logs'] },
+      { id: 'appengine', name: 'App Engine', category: 'Compute', icon: 'web', color: '#1a73e8', tagline: 'Fully managed PaaS for building scalable web applications and mobile backends.', subLinks: ['Dashboard', 'Services', 'Versions', 'Task Queues'] },
+
+      // Storage
+      { id: 'storage', name: 'Cloud Storage', category: 'Storage', icon: 'folder_special', color: '#1a73e8', tagline: 'Unified, durable, globally accessible object storage for exabytes of unstructured data.', subLinks: ['Buckets', 'Transfer Service', 'Storage Insights', 'HMAC Keys'] },
+      { id: 'filestore', name: 'Filestore', category: 'Storage', icon: 'hard_drive', color: '#1a73e8', tagline: 'High-performance managed NFS file storage for Compute Engine and GKE.', subLinks: ['Instances', 'Backups', 'Snapshots'] },
+      { id: 'persistentdisk', name: 'Persistent Disk & Hyperdisk', category: 'Storage', icon: 'storage', color: '#1a73e8', tagline: 'Ultra-low latency block storage with dynamic IOPS and throughput provisioning.', subLinks: ['Disks', 'Snapshots', 'Storage Pools'] },
+
+      // Databases
+      { id: 'cloudsql', name: 'Cloud SQL', category: 'Databases', icon: 'database', color: '#1a73e8', tagline: 'Fully managed relational database service for PostgreSQL, MySQL, and SQL Server.', subLinks: ['Instances', 'Backups', 'Database Migration'] },
+      { id: 'spanner', name: 'Cloud Spanner', category: 'Databases', icon: 'public', color: '#1a73e8', tagline: 'Unlimited-scale, strongly consistent, globally distributed relational database with 99.999% SLA.', subLinks: ['Instances', 'Spanner Studio', 'Backups'] },
+      { id: 'firestore', name: 'Firestore', category: 'Databases', icon: 'local_fire_department', color: '#1a73e8', tagline: 'Serverless, scalable NoSQL document database for mobile, web, and real-time sync.', subLinks: ['Data', 'Indexes', 'Rules', 'Usage'] },
+      { id: 'bigtable', name: 'Cloud Bigtable', category: 'Databases', icon: 'table_chart', color: '#1a73e8', tagline: 'Petabyte-scale, sub-10ms latency wide-column NoSQL database for operational & analytical workloads.', subLinks: ['Instances', 'Clusters', 'Key Visualizer'] },
+      { id: 'memorystore', name: 'Memorystore', category: 'Databases', icon: 'memory', color: '#1a73e8', tagline: 'Fully managed in-memory data store for Redis, Valkey, and Memcached.', subLinks: ['Redis Clusters', 'Instances', 'Backups'] },
+
+      // Data & Analytics
+      { id: 'bigquery', name: 'BigQuery', category: 'Data & Analytics', icon: 'analytics', color: '#1a73e8', tagline: 'Serverless, AI-ready enterprise data warehouse with built-in BigQuery ML and BI Engine.', subLinks: ['BigQuery Studio', 'Data Transfers', 'Scheduled Queries', 'Capacity Management'] },
+      { id: 'pubsub', name: 'Pub/Sub', category: 'Data & Analytics', icon: 'sync_alt', color: '#1a73e8', tagline: 'Global asynchronous messaging and real-time event ingestion backbone.', subLinks: ['Topics', 'Subscriptions', 'Schemas', 'Snapshots'] },
+      { id: 'dataflow', name: 'Dataflow', category: 'Data & Analytics', icon: 'account_tree', color: '#1a73e8', tagline: 'Unified stream and batch data processing powered by Apache Beam.', subLinks: ['Jobs', 'Pipelines', 'SQL Workspace'] },
+      { id: 'dataproc', name: 'Dataproc', category: 'Data & Analytics', icon: 'scatter_plot', color: '#1a73e8', tagline: 'Managed Apache Spark, Hadoop, Presto, and Flink clusters in seconds.', subLinks: ['Clusters', 'Serverless Batches', 'Jobs'] },
+      { id: 'looker', name: 'Looker', category: 'Data & Analytics', icon: 'bar_chart', color: '#1a73e8', tagline: 'Modern enterprise business intelligence, semantic modeling, and embedded analytics.', subLinks: ['Instances', 'Looker Studio', 'Semantic Models'] },
+
+      // Artificial Intelligence
+      { id: 'vertexai', name: 'Vertex AI', category: 'Artificial Intelligence', icon: 'psychology', color: '#1a73e8', tagline: 'Unified AI platform for Gemini models, Model Garden, Agent Builder, and custom ML pipelines.', subLinks: ['Model Garden', 'Vertex AI Studio', 'Agent Builder', 'Online Prediction', 'Pipelines'] },
+      { id: 'documentai', name: 'Document AI', category: 'Artificial Intelligence', icon: 'description', color: '#1a73e8', tagline: 'Extract structured data from invoices, contracts, and forms using foundation models.', subLinks: ['Workbench', 'Processors', 'Human-in-the-Loop'] },
+      { id: 'speech', name: 'Cloud Speech & Vision APIs', category: 'Artificial Intelligence', icon: 'record_voice_over', color: '#1a73e8', tagline: 'Pre-trained APIs for Speech-to-Text, Text-to-Speech, Translation, and Video Intelligence.', subLinks: ['Speech-to-Text', 'Cloud Vision', 'Cloud Translation'] },
+
+      // Networking
+      { id: 'vpc', name: 'VPC Network', category: 'Networking', icon: 'lan', color: '#1a73e8', tagline: 'Global software-defined Virtual Private Cloud with subnets, firewall policies, and peering.', subLinks: ['VPC Networks', 'Firewall Policies', 'IP Addresses', 'Routes', 'Cloud NAT'] },
+      { id: 'loadbalancing', name: 'Cloud Load Balancing', category: 'Networking', icon: 'alt_route', color: '#1a73e8', tagline: 'Global anycast Layer 4 and Layer 7 load balancing with autoscaling and Cloud CDN.', subLinks: ['Load Balancers', 'Backends', 'Frontends', 'Health Checks'] },
+      { id: 'clouddns', name: 'Cloud DNS', category: 'Networking', icon: 'dns', color: '#1a73e8', tagline: '100% availability SLA authoritative DNS serving with DNSSEC and private zones.', subLinks: ['Zones', 'DNS Server Policies', 'Response Policies'] },
+      { id: 'cloudarmor', name: 'Cloud Armor', category: 'Networking', icon: 'shield', color: '#1a73e8', tagline: 'Enterprise DDoS defense and Web Application Firewall (WAF) at Google’s global edge.', subLinks: ['Security Policies', 'Adaptive Protection', 'Bot Management'] },
+
+      // Security & Identity
+      { id: 'scc', name: 'Security Command Center', category: 'Security', icon: 'verified_user', color: '#1a73e8', tagline: 'Centralized vulnerability management, threat detection, and compliance posture.', subLinks: ['Overview', 'Findings', 'Assets', 'Compliance'] },
+      { id: 'kms', name: 'Cloud KMS', category: 'Security', icon: 'key', color: '#1a73e8', tagline: 'Manage cryptographic keys, Cloud HSM, and External Key Manager (EKM).', subLinks: ['Key Rings', 'Cryptographic Keys', 'External Keys'] },
+      { id: 'secretmanager', name: 'Secret Manager', category: 'Security', icon: 'lock', color: '#1a73e8', tagline: 'Securely store, version, and audit API keys, passwords, and certificates.', subLinks: ['Secrets', 'Rotation Schedules', 'Audit Logs'] },
+
+      // Operations & DevOps
+      { id: 'monitoring', name: 'Cloud Monitoring', category: 'Operations', icon: 'monitoring', color: '#1a73e8', tagline: 'Full-stack observability, custom dashboards, SLOs, and uptime alerting.', subLinks: ['Dashboards', 'Metrics Explorer', 'Alerting', 'Uptime Checks'] },
+      { id: 'logging', name: 'Cloud Logging', category: 'Operations', icon: 'receipt_long', color: '#1a73e8', tagline: 'Real-time log ingestion, Logs Explorer, log-based metrics, and BigQuery sinks.', subLinks: ['Logs Explorer', 'Log Router', 'Log Storage'] },
+      { id: 'cloudbuild', name: 'Cloud Build', category: 'CI/CD & DevOps', icon: 'build_circle', color: '#1a73e8', tagline: 'Serverless CI/CD platform to build, test, and deploy across GKE, Cloud Run, and Compute.', subLinks: ['Dashboard', 'History', 'Triggers', 'Repositories'] },
+      { id: 'artifactregistry', name: 'Artifact Registry', category: 'CI/CD & DevOps', icon: 'inventory_2', color: '#1a73e8', tagline: 'Universal package manager for Docker images, Maven, npm, Python, and Helm charts.', subLinks: ['Repositories', 'Vulnerability Scanning', 'Cleanup Policies'] }
+    ];
+
+    // =========================================================================
+    // INITIALIZATION & NAVIGATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderDrawerMenu();
+      renderProjectTable();
+      navigateTo('dashboard');
+
+      // Keyboard shortcut '/' for global search
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+          e.preventDefault();
+          document.getElementById('global-search-input').focus();
+        }
+        if (e.key === 'Escape') {
+          document.getElementById('global-search-dropdown').classList.add('hidden');
+          toggleDrawer(false);
+          toggleProjectModal(false);
+          closeActionModal();
+        }
+      });
+
+      // Close search dropdown when clicking outside
+      document.addEventListener('click', (e) => {
+        const searchBox = document.getElementById('global-search-input');
+        const dropdown = document.getElementById('global-search-dropdown');
+        if (!searchBox.contains(e.target) && !dropdown.contains(e.target)) {
+          dropdown.classList.add('hidden');
+        }
+      });
+    });
+
+    function navigateTo(serviceId, subView = null) {
+      state.currentService = serviceId;
+      const service = GCP_SERVICES.find(s => s.id === serviceId) || GCP_SERVICES[0];
+      state.currentSubView = subView || (service.subLinks ? service.subLinks[0] : 'Overview');
+
+      updateSidebar(service);
+      updateToolbar(service);
+      renderServiceCanvas(service);
+    }
+
+    function updateSidebar(service) {
+      const header = document.getElementById('service-sidebar-header');
+      const linksContainer = document.getElementById('service-sidebar-links');
+
+      if (service.id === 'dashboard' || service.id === 'all-products') {
+        header.innerHTML = `
+          <span class="material-symbols-outlined text-[#1a73e8]">cloud</span>
+          <span class="font-google font-medium text-sm text-[#202124] truncate">Pinned Services</span>
+        `;
+        linksContainer.innerHTML = state.pinnedServices.map(pid => {
+          const s = GCP_SERVICES.find(item => item.id === pid);
+          if (!s) return '';
+          const active = state.currentService === s.id;
+          return `
+            <button onclick="navigateTo('${s.id}')" class="w-full px-4 py-2 flex items-center justify-between text-left text-[13px] transition ${active ? 'bg-[#e8f0fe] text-[#1a73e8] font-medium' : 'text-[#3c4043] hover:bg-gray-100'}">
+              <div class="flex items-center space-x-3 truncate">
+                <span class="material-symbols-outlined text-[18px] ${active ? 'text-[#1a73e8]' : 'text-[#5f6368]'}">${s.icon}</span>
+                <span class="truncate">${s.name}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      } else {
+        header.innerHTML = `
+          <span class="material-symbols-outlined text-[#1a73e8]">${service.icon}</span>
+          <span class="font-google font-medium text-sm text-[#202124] truncate">${service.name}</span>
+        `;
+        const links = service.subLinks || ['Overview', 'Configuration', 'Monitoring'];
+        linksContainer.innerHTML = `
+          <button onclick="navigateTo('dashboard')" class="w-full px-4 py-2 mb-1 border-b border-gray-100 flex items-center space-x-2 text-xs text-[#5f6368] hover:text-[#1a73e8] hover:bg-gray-50">
+            <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+            <span>Back to Cloud Overview</span>
+          </button>
+          ${links.map(link => {
+            const isActive = state.currentSubView === link;
+            return `
+              <button onclick="navigateTo('${service.id}', '${link}')" class="w-full px-4 py-2 flex items-center space-x-3 text-left text-[13px] transition ${isActive ? 'bg-[#e8f0fe] text-[#1a73e8] font-medium border-r-2 border-[#1a73e8]' : 'text-[#3c4043] hover:bg-gray-100'}">
+                <span class="material-symbols-outlined text-[18px] ${isActive ? 'text-[#1a73e8]' : 'text-[#5f6368]'}">chevron_right</span>
+                <span>${link}</span>
+              </button>
+            `;
+          }).join('')}
+        `;
+      }
+    }
+
+    function updateToolbar(service) {
+      const titleEl = document.getElementById('page-title');
+      const btnContainer = document.getElementById('toolbar-buttons');
+
+      if (service.id === 'all-products') {
+        titleEl.textContent = 'All Google Cloud Products & Services';
+        btnContainer.innerHTML = '';
+        return;
+      }
+
+      titleEl.textContent = service.id === 'dashboard' ? 'Welcome' : `${service.name} — ${state.currentSubView}`;
+
+      let buttonsHtml = '';
+      if (service.id === 'compute') {
+        buttonsHtml = `
+          <button onclick="openCreateModal('vm')" class="ml-3 px-3 py-1.5 rounded hover:bg-blue-50 text-[#1a73e8] text-xs font-medium flex items-center space-x-1">
+            <span class="material-symbols-outlined text-[18px]">add_box</span>
+            <span>CREATE INSTANCE</span>
+          </button>
+          <button onclick="showToast('Importing VM image from Cloud Storage...')" class="px-3 py-1.5 rounded hover:bg-blue-50 text-[#1a73e8] text-xs font-medium flex items-center space-x-1">
+            <span class="material-symbols-outlined text-[18px]">upload</span>
+            <span>IMPORT VM</span>
+          </button>
+        `;
+      } else if (service.id === 'gke') {
+        buttonsHtml = `
+          <button onclick="openCreateModal('gke')" class="ml-3 px-3 py-1.5 rounded hover:bg-blue-50 text-[#1a73e8] text-xs font-medium flex items-center space-x-1">
+            <span class="material-symbols-outlined text-[18px]">add_circle</span>
+            <span>CREATE CLUSTER</span>
+          </button>
+        `;
+      } else if (service.id === 'cloudrun') {
+        buttonsHtml = `
+          <button onclick="openCreateModal('cloudrun')" class="ml-3 px-3 py-1.5 rounded hover:bg-blue-50 text-[#1a73e8] text-xs font-medium flex items-center space-x-1">
+            <span class="material-symbols-outlined text-[18px]">add</span>
+            <span>DEPLOY CONTAINER</span>
+          </button>
+        `;
+      } else if (service.id === 'storage') {
+        buttonsHtml = `
+          <button onclick="openCreateModal('bucket')" class="ml-3 px-3 py-1.5 rounded hover:bg-blue-50 text-[#1a73e8] text-xs font-medium flex items-center space-x-1">
+            <span class="material-symbols-outlined text-[18px]">create_new_folder</span>
+            <span>CREATE BUCKET</span>
+          </button>
+        `;
+      } else if (service.id === 'bigquery') {
+        buttonsHtml = `
+          <button onclick="runSimulatedQuery()" class="ml-3 px-3 py-1.5 rounded bg-[#1a73e8] text-white hover:bg-[#1765cc] text-xs font-medium flex items-center space-x-1 shadow-sm">
+            <span class="material-symbols-outlined text-[18px]">play_arrow</span>
+            <span>RUN SQL QUERY</span>
+          </button>
+        `;
+      } else if (service.id === 'vertexai') {
+        buttonsHtml = `
+          <button onclick="openCreateModal('vertex')" class="ml-3 px-3 py-1.5 rounded hover:bg-blue-50 text-[#1a73e8] text-xs font-medium flex items-center space-x-1">
+            <span class="material-symbols-outlined text-[18px]">model_training</span>
+            <span>DEPLOY MODEL</span>
+          </button>
+        `;
+      } else if (service.id === 'iam') {
+        buttonsHtml = `
+          <button onclick="openCreateModal('iam')" class="ml-3 px-3 py-1.5 rounded hover:bg-blue-50 text-[#1a73e8] text-xs font-medium flex items-center space-x-1">
+            <span class="material-symbols-outlined text-[18px]">person_add</span>
+            <span>GRANT ACCESS</span>
+          </button>
+        `;
+      } else {
+        buttonsHtml = `
+          <button onclick="showToast('${service.name} API is enabled and active in ${state.projects[state.activeProjectIndex].name}.')" class="ml-3 px-3 py-1.5 rounded hover:bg-blue-50 text-[#1a73e8] text-xs font-medium flex items-center space-x-1">
+            <span class="material-symbols-outlined text-[18px]">check_circle</span>
+            <span>API ENABLED</span>
+          </button>
+        `;
+      }
+
+      btnContainer.innerHTML = buttonsHtml;
+    }
+
+    // =========================================================================
+    // CANVAS RENDERING ENGINE (ALL SERVICES & DASHBOARDS)
+    // =========================================================================
+    function renderServiceCanvas(service) {
+      const canvas = document.getElementById('main-canvas');
+      const project = state.projects[state.activeProjectIndex];
+
+      if (service.id === 'dashboard') {
+        canvas.innerHTML = renderDashboardView(project);
+      } else if (service.id === 'all-products') {
+        canvas.innerHTML = renderAllProductsDirectory();
+      } else if (service.id === 'compute') {
+        canvas.innerHTML = renderComputeView();
+      } else if (service.id === 'gke') {
+        canvas.innerHTML = renderGkeView();
+      } else if (service.id === 'cloudrun') {
+        canvas.innerHTML = renderCloudRunView();
+      } else if (service.id === 'storage') {
+        canvas.innerHTML = renderStorageView();
+      } else if (service.id === 'bigquery') {
+        canvas.innerHTML = renderBigQueryView();
+      } else if (service.id === 'vertexai') {
+        canvas.innerHTML = renderVertexAiView();
+      } else if (service.id === 'vpc') {
+        canvas.innerHTML = renderVpcView();
+      } else if (service.id === 'iam') {
+        canvas.innerHTML = renderIamView();
+      } else if (service.id === 'billing') {
+        canvas.innerHTML = renderBillingView();
+      } else {
+        canvas.innerHTML = renderGenericComprehensiveServiceView(service, project);
+      }
+    }
+
+    // 1. CLOUD OVERVIEW DASHBOARD
+    function renderDashboardView(project) {
+      return `
+        <div class="max-w-7xl mx-auto space-y-6">
+          <!-- Welcome Header Banner -->
+          <div class="bg-white border border-[#dadce0] rounded-lg p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-start space-x-4">
+              <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-[#1a73e8] shrink-0">
+                <span class="material-symbols-outlined text-[28px]">cloud_done</span>
+              </div>
+              <div>
+                <h2 class="font-google text-xl font-medium text-[#202124]">Welcome to Google Cloud</h2>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs text-[#5f6368]">
+                  <span>Project: <strong class="text-[#202124]">${project.name}</strong></span>
+                  <span>Project ID: <code class="bg-gray-100 px-1.5 py-0.5 rounded text-[#202124]">${project.id}</code></span>
+                  <span>Project Number: <strong class="text-[#202124]">${project.number}</strong></span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center space-x-2">
+              <button onclick="toggleCloudShell(true)" class="px-3.5 py-2 border border-[#dadce0] rounded text-xs font-medium text-[#1a73e8] hover:bg-blue-50 flex items-center space-x-1.5">
+                <span class="material-symbols-outlined text-[18px]">terminal</span>
+                <span>OPEN CLOUD SHELL</span>
+              </button>
+              <button onclick="navigateTo('all-products')" class="px-3.5 py-2 bg-[#1a73e8] text-white rounded text-xs font-medium hover:bg-[#1765cc] flex items-center space-x-1.5 shadow-xs">
+                <span class="material-symbols-outlined text-[18px]">apps</span>
+                <span>EXPLORE ALL SERVICES</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Access Product Cards -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-google text-sm font-medium text-[#202124]">Quick Access — Core Platform Services</h3>
+              <button onclick="navigateTo('all-products')" class="text-xs font-medium text-[#1a73e8] hover:underline">View all ${GCP_SERVICES.length} services →</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              ${['compute', 'gke', 'cloudrun', 'storage', 'bigquery', 'vertexai', 'vpc', 'iam'].map(id => {
+                const s = GCP_SERVICES.find(item => item.id === id);
+                return `
+                  <div onclick="navigateTo('${s.id}')" class="bg-white border border-[#dadce0] hover:border-[#1a73e8] rounded-lg p-4 cursor-pointer transition shadow-2xs hover:shadow-md group">
+                    <div class="flex items-center space-x-3">
+                      <div class="w-9 h-9 rounded-lg bg-[#e8f0fe] text-[#1a73e8] flex items-center justify-center group-hover:bg-[#1a73e8] group-hover:text-white transition">
+                        <span class="material-symbols-outlined">${s.icon}</span>
+                      </div>
+                      <div>
+                        <div class="font-google text-sm font-medium text-[#202124] group-hover:text-[#1a73e8]">${s.name}</div>
+                        <div class="text-[11px] text-[#5f6368]">${s.category}</div>
+                      </div>
+                    </div>
+                    <p class="text-xs text-[#5f6368] mt-2.5 line-clamp-2">${s.tagline}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Dashboard Widget Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- Project Info & Health -->
+            <div class="bg-white border border-[#dadce0] rounded-lg p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                  <h4 class="font-google text-sm font-medium text-[#202124]">Project Info & Status</h4>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Healthy</span>
+                </div>
+                <dl class="mt-3 space-y-2.5 text-xs">
+                  <div class="flex justify-between"><dt class="text-[#5f6368]">Default Region</dt><dd class="font-medium">${project.region}</dd></div>
+                  <div class="flex justify-between"><dt class="text-[#5f6368]">Environment</dt><dd class="font-medium">${project.env}</dd></div>
+                  <div class="flex justify-between"><dt class="text-[#5f6368]">Active Compute VMs</dt><dd class="font-medium text-[#1a73e8] cursor-pointer" onclick="navigateTo('compute')">${state.vms.length} instances</dd></div>
+                  <div class="flex justify-between"><dt class="text-[#5f6368]">GKE Clusters</dt><dd class="font-medium text-[#1a73e8] cursor-pointer" onclick="navigateTo('gke')">${state.gkeClusters.length} clusters</dd></div>
+                  <div class="flex justify-between"><dt class="text-[#5f6368]">Cloud Storage</dt><dd class="font-medium text-[#1a73e8] cursor-pointer" onclick="navigateTo('storage')">106.5 TB across ${state.buckets.length} buckets</dd></div>
+                </dl>
+              </div>
+              <div class="pt-4 mt-4 border-t border-gray-100">
+                <button onclick="navigateTo('iam')" class="text-xs font-medium text-[#1a73e8] hover:underline">Go to IAM & Project Settings →</button>
+              </div>
+            </div>
+
+            <!-- Billing Summary Widget -->
+            <div class="bg-white border border-[#dadce0] rounded-lg p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                  <h4 class="font-google text-sm font-medium text-[#202124]">Billing — Month to Date</h4>
+                  <span class="material-symbols-outlined text-[#5f6368] text-[18px]">payments</span>
+                </div>
+                <div class="mt-4">
+                  <div class="text-2xl font-google font-medium text-[#202124]">$14,892.40</div>
+                  <div class="text-xs text-[#5f6368] mt-0.5">Forecasted month-end: <span class="text-[#202124] font-medium">$28,410.00</span> (Within $35k budget)</div>
+                </div>
+                <div class="mt-4 space-y-2 text-xs">
+                  <div>
+                    <div class="flex justify-between mb-1"><span>Compute Engine & GKE</span><span class="font-medium">$6,420.10</span></div>
+                    <div class="w-full bg-gray-100 h-1.5 rounded-full"><div class="bg-[#1a73e8] h-1.5 rounded-full" style="width: 44%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-1"><span>BigQuery & Vertex AI</span><span class="font-medium">$5,190.80</span></div>
+                    <div class="w-full bg-gray-100 h-1.5 rounded-full"><div class="bg-[#34a853] h-1.5 rounded-full" style="width: 35%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-1"><span>Cloud Storage & Networking</span><span class="font-medium">$3,281.50</span></div>
+                    <div class="w-full bg-gray-100 h-1.5 rounded-full"><div class="bg-[#fbbc04] h-1.5 rounded-full" style="width: 21%"></div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-4 mt-4 border-t border-gray-100">
+                <button onclick="navigateTo('billing')" class="text-xs font-medium text-[#1a73e8] hover:underline">View detailed cost breakdown →</button>
+              </div>
+            </div>
+
+            <!-- Active Assist & Gemini Recommendations -->
+            <div class="bg-white border border-[#dadce0] rounded-lg p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                  <h4 class="font-google text-sm font-medium text-[#202124] flex items-center">
+                    <span class="material-symbols-outlined text-[#1a73e8] text-[18px] mr-1.5">spark</span>
+                    Active Assist & Gemini Insights
+                  </h4>
+                </div>
+                <div class="mt-3 space-y-3 text-xs">
+                  <div class="p-2.5 rounded bg-blue-50/70 border border-blue-100">
+                    <div class="font-medium text-[#1a73e8]">Committed Use Discount Opportunity</div>
+                    <p class="text-[#3c4043] mt-0.5">Save up to <strong>$1,840/mo</strong> by purchasing a 1-year CUD for N2 instances in us-central1.</p>
+                  </div>
+                  <div class="p-2.5 rounded bg-amber-50/70 border border-amber-100">
+                    <div class="font-medium text-amber-800">IAM Least-Privilege Recommendation</div>
+                    <p class="text-[#3c4043] mt-0.5">Replace <code>roles/editor</code> on <code>terraform-ci-sa</code> with granular service roles.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-4 mt-4 border-t border-gray-100">
+                <button onclick="toggleGeminiPanel()" class="text-xs font-medium text-[#1a73e8] hover:underline">Ask Gemini Cloud Assist →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 2. ALL PRODUCTS & SERVICES COMPLETE OVERVIEW DIRECTORY
+    function renderAllProductsDirectory() {
+      const categories = [...new Set(GCP_SERVICES.map(s => s.category))];
+      return `
+        <div class="max-w-7xl mx-auto space-y-6">
+          <div class="bg-white border border-[#dadce0] rounded-lg p-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h2 class="font-google text-lg font-medium text-[#202124]">Google Cloud Complete Service Catalog</h2>
+                <p class="text-xs text-[#5f6368] mt-0.5">Click any service below to open its interactive console view, inspect resources, or launch actions. Pin your favorites to the sidebar.</p>
+              </div>
+              <input type="text" placeholder="Filter all services by name or capability..." oninput="filterDirectoryCards(this.value)" class="px-3 py-2 border border-[#dadce0] rounded text-sm w-full md:w-80 focus:outline-none focus:border-[#1a73e8]">
+            </div>
+          </div>
+
+          <div id="directory-categories-container" class="space-y-6">
+            ${categories.map(cat => {
+              const items = GCP_SERVICES.filter(s => s.category === cat);
+              return `
+                <div class="directory-category-block">
+                  <h3 class="font-google text-xs font-bold uppercase tracking-wider text-[#5f6368] mb-3 px-1">${cat} (${items.length})</h3>
+                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    ${items.map(s => {
+                      const isPinned = state.pinnedServices.includes(s.id);
+                      return `
+                        <div data-service-name="${s.name.toLowerCase()} ${s.tagline.toLowerCase()}" class="directory-card bg-white border border-[#dadce0] hover:border-[#1a73e8] rounded-lg p-4 flex flex-col justify-between transition shadow-2xs hover:shadow-md">
+                          <div>
+                            <div class="flex items-start justify-between">
+                              <div onclick="navigateTo('${s.id}')" class="flex items-center space-x-3 cursor-pointer">
+                                <div class="w-10 h-10 rounded-lg bg-[#e8f0fe] text-[#1a73e8] flex items-center justify-center shrink-0">
+                                  <span class="material-symbols-outlined">${s.icon}</span>
+                                </div>
+                                <div>
+                                  <h4 class="font-google text-sm font-medium text-[#202124] hover:text-[#1a73e8]">${s.name}</h4>
+                                  <span class="text-[11px] text-[#5f6368]">${s.category}</span>
+                                </div>
+                              </div>
+                              <button onclick="togglePinService('${s.id}')" title="${isPinned ? 'Unpin from sidebar' : 'Pin to sidebar'}" class="p-1 rounded hover:bg-gray-100 ${isPinned ? 'text-[#1a73e8]' : 'text-gray-400'}">
+                                <span class="material-symbols-outlined text-[18px] ${isPinned ? 'filled' : ''}">push_pin</span>
+                              </button>
+                            </div>
+                            <p onclick="navigateTo('${s.id}')" class="text-xs text-[#5f6368] mt-3 cursor-pointer leading-relaxed">${s.tagline}</p>
+                          </div>
+                          <div class="mt-4 pt-3 border-t border-gray-100 flex flex-wrap gap-1.5">
+                            ${(s.subLinks || []).slice(0, 3).map(sub => `
+                              <button onclick="navigateTo('${s.id}', '${sub}')" class="text-[11px] px-2 py-0.5 rounded bg-gray-100 hover:bg-[#e8f0fe] text-[#3c4043] hover:text-[#1a73e8] transition">
+                                ${sub}
+                              </button>
+                            `).join('')}
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 3. COMPUTE ENGINE VIEW
+    function renderComputeView() {
+      return `
+        <div class="max-w-7xl mx-auto space-y-5">
+          <!-- KPI Summary Strip -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-white border border-[#dadce0] rounded-lg p-4">
+              <div class="text-xs text-[#5f6368]">Total VM Instances</div>
+              <div class="text-2xl font-google font-medium mt-1">${state.vms.length}</div>
+            </div>
+            <div class="bg-white border border-[#dadce0] rounded-lg p-4">
+              <div class="text-xs text-[#5f6368]">Running Instances</div>
+              <div class="text-2xl font-google font-medium text-green-600 mt-1">${state.vms.filter(v => v.status === 'RUNNING').length}</div>
+            </div>
+            <div class="bg-white border border-[#dadce0] rounded-lg p-4">
+              <div class="text-xs text-[#5f6368]">Allocated vCPUs</div>
+              <div class="text-2xl font-google font-medium mt-1">26 vCPUs</div>
+            </div>
+            <div class="bg-white border border-[#dadce0] rounded-lg p-4">
+              <div class="text-xs text-[#5f6368]">Attached GPUs</div>
+              <div class="text-2xl font-google font-medium mt-1">1x NVIDIA A100</div>
+            </div>
+          </div>
+
+          <!-- VM Instances Table -->
+          <div class="bg-white border border-[#dadce0] rounded-lg overflow-hidden shadow-2xs">
+            <div class="px-4 py-3 border-b border-[#dadce0] flex items-center justify-between bg-gray-50">
+              <span class="text-xs font-medium text-[#3c4043]">VM Instances (${state.vms.length})</span>
+              <button onclick="openCreateModal('vm')" class="text-xs font-medium text-[#1a73e8] hover:underline">+ Create Instance</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-[#dadce0] text-[#5f6368] bg-white">
+                    <th class="py-3 px-4 font-medium">Status</th>
+                    <th class="py-3 px-4 font-medium">Name</th>
+                    <th class="py-3 px-4 font-medium">Zone</th>
+                    <th class="py-3 px-4 font-medium">Machine Type</th>
+                    <th class="py-3 px-4 font-medium">Internal IP</th>
+                    <th class="py-3 px-4 font-medium">External IP</th>
+                    <th class="py-3 px-4 font-medium">Connect</th>
+                    <th class="py-3 px-4 font-medium text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  ${state.vms.map((vm, idx) => `
+                    <tr class="gcp-table-row">
+                      <td class="py-3 px-4">
+                        ${vm.status === 'RUNNING'
+                          ? `<span class="inline-flex items-center text-green-700 font-medium"><span class="material-symbols-outlined text-[16px] mr-1 filled text-green-600">check_circle</span>Running</span>`
+                          : `<span class="inline-flex items-center text-gray-500 font-medium"><span class="material-symbols-outlined text-[16px] mr-1">stop_circle</span>Stopped</span>`
+                        }
+                      </td>
+                      <td class="py-3 px-4 font-medium text-[#1a73e8] cursor-pointer hover:underline" onclick="inspectResource('VM Instance: ${vm.name}', { Zone: '${vm.zone}', Machine: '${vm.machine}', OS: '${vm.os}', InternalIP: '${vm.internalIp}', ExternalIP: '${vm.externalIp}', Status: '${vm.status}' })">${vm.name}</td>
+                      <td class="py-3 px-4 text-[#5f6368]">${vm.zone}</td>
+                      <td class="py-3 px-4 font-mono-code">${vm.machine}</td>
+                      <td class="py-3 px-4 font-mono-code">${vm.internalIp}</td>
+                      <td class="py-3 px-4 font-mono-code text-[#1a73e8]">${vm.externalIp}</td>
+                      <td class="py-3 px-4">
+                        <button onclick="openSshSession('${vm.name}', '${vm.zone}')" class="px-2.5 py-1 border border-[#dadce0] rounded hover:bg-gray-100 text-[#1a73e8] font-medium flex items-center space-x-1">
+                          <span>SSH</span>
+                          <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+                        </button>
+                      </td>
+                      <td class="py-3 px-4 text-right space-x-1">
+                        <button onclick="toggleVmState(${idx})" class="px-2 py-1 rounded hover:bg-gray-200 text-[#3c4043] font-medium">
+                          ${vm.status === 'RUNNING' ? 'STOP' : 'START'}
+                        </button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 4. GOOGLE KUBERNETES ENGINE (GKE) VIEW
+    function renderGkeView() {
+      return `
+        <div class="max-w-7xl mx-auto space-y-5">
+          <div class="bg-white border border-[#dadce0] rounded-lg p-5 flex items-center justify-between">
+            <div>
+              <h2 class="font-google text-base font-medium text-[#202124]">Kubernetes Clusters</h2>
+              <p class="text-xs text-[#5f6368] mt-0.5">Manage GKE Autopilot and Standard clusters, workloads, and multi-cluster fleets.</p>
+            </div>
+            <button onclick="openCreateModal('gke')" class="px-4 py-2 bg-[#1a73e8] text-white rounded text-xs font-medium hover:bg-[#1765cc]">+ CREATE CLUSTER</button>
+          </div>
+
+          <div class="bg-white border border-[#dadce0] rounded-lg overflow-hidden">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[#dadce0] text-[#5f6368] bg-gray-50">
+                  <th class="py-3 px-4 font-medium">Status</th>
+                  <th class="py-3 px-4 font-medium">Cluster Name</th>
+                  <th class="py-3 px-4 font-medium">Mode</th>
+                  <th class="py-3 px-4 font-medium">Location</th>
+                  <th class="py-3 px-4 font-medium">Control Plane Version</th>
+                  <th class="py-3 px-4 font-medium">Nodes / vCPUs</th>
+                  <th class="py-3 px-4 font-medium">Connect</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${state.gkeClusters.map(c => `
+                  <tr class="gcp-table-row">
+                    <td class="py-3 px-4 text-green-700 font-medium"><span class="material-symbols-outlined text-[16px] mr-1 filled text-green-600">check_circle</span>${c.status}</td>
+                    <td class="py-3 px-4 font-medium text-[#1a73e8] cursor-pointer hover:underline" onclick="inspectResource('GKE Cluster: ${c.name}', { Mode: '${c.mode}', Location: '${c.location}', Version: '${c.version}', Nodes: '${c.nodes}', TotalMemory: '${c.memory}' })">${c.name}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-blue-50 text-[#1a73e8] font-medium">${c.mode}</span></td>
+                    <td class="py-3 px-4">${c.location}</td>
+                    <td class="py-3 px-4 font-mono-code">${c.version}</td>
+                    <td class="py-3 px-4">${c.nodes} nodes (${c.vcpus} vCPUs)</td>
+                    <td class="py-3 px-4">
+                      <button onclick="connectGkeShell('${c.name}', '${c.location}')" class="px-2.5 py-1 border border-[#dadce0] rounded hover:bg-gray-100 text-[#1a73e8] font-medium">CONNECT</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // 5. CLOUD RUN VIEW
+    function renderCloudRunView() {
+      return `
+        <div class="max-w-7xl mx-auto space-y-5">
+          <div class="bg-white border border-[#dadce0] rounded-lg overflow-hidden">
+            <div class="px-4 py-3 border-b border-[#dadce0] bg-gray-50 flex justify-between items-center">
+              <span class="text-xs font-medium text-[#202124]">Serverless Container Services (${state.cloudRunServices.length})</span>
+              <button onclick="openCreateModal('cloudrun')" class="text-xs font-medium text-[#1a73e8] hover:underline">+ Deploy Container</button>
+            </div>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[#dadce0] text-[#5f6368]">
+                  <th class="py-3 px-4 font-medium">Status</th>
+                  <th class="py-3 px-4 font-medium">Service Name</th>
+                  <th class="py-3 px-4 font-medium">Region</th>
+                  <th class="py-3 px-4 font-medium">Endpoint URL</th>
+                  <th class="py-3 px-4 font-medium">Resources</th>
+                  <th class="py-3 px-4 font-medium">Traffic</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${state.cloudRunServices.map(s => `
+                  <tr class="gcp-table-row">
+                    <td class="py-3 px-4 text-green-700 font-medium"><span class="material-symbols-outlined text-[16px] mr-1 filled text-green-600">check_circle</span>${s.status}</td>
+                    <td class="py-3 px-4 font-medium text-[#1a73e8] cursor-pointer hover:underline" onclick="inspectResource('Cloud Run: ${s.name}', { Region: '${s.region}', URL: '${s.url}', CPU: '${s.cpu}', Memory: '${s.memory}', Ingress: '${s.ingress}' })">${s.name}</td>
+                    <td class="py-3 px-4">${s.region}</td>
+                    <td class="py-3 px-4 font-mono-code text-[#1a73e8] cursor-pointer hover:underline" onclick="showToast('HTTP 200 OK from ${s.url}')">${s.url}</td>
+                    <td class="py-3 px-4">${s.cpu} / ${s.memory}</td>
+                    <td class="py-3 px-4 font-medium">${s.requestsPerSec}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // 6. CLOUD STORAGE VIEW
+    function renderStorageView() {
+      return `
+        <div class="max-w-7xl mx-auto space-y-5">
+          <div class="bg-white border border-[#dadce0] rounded-lg overflow-hidden">
+            <div class="px-4 py-3 border-b border-[#dadce0] bg-gray-50 flex justify-between items-center">
+              <span class="text-xs font-medium text-[#202124]">Cloud Storage Buckets (${state.buckets.length})</span>
+              <button onclick="openCreateModal('bucket')" class="text-xs font-medium text-[#1a73e8] hover:underline">+ Create Bucket</button>
+            </div>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[#dadce0] text-[#5f6368]">
+                  <th class="py-3 px-4 font-medium">Bucket Name</th>
+                  <th class="py-3 px-4 font-medium">Location</th>
+                  <th class="py-3 px-4 font-medium">Default Storage Class</th>
+                  <th class="py-3 px-4 font-medium">Total Size</th>
+                  <th class="py-3 px-4 font-medium">Objects</th>
+                  <th class="py-3 px-4 font-medium">Public Access</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${state.buckets.map(b => `
+                  <tr class="gcp-table-row">
+                    <td class="py-3 px-4 font-medium text-[#1a73e8] cursor-pointer hover:underline flex items-center space-x-2" onclick="inspectResource('Bucket: gs://${b.name}', { Location: '${b.location}', Class: '${b.storageClass}', Size: '${b.size}', Objects: '${b.objects}', PublicAccess: '${b.publicAccess}' })">
+                      <span class="material-symbols-outlined text-[16px] text-[#5f6368]">folder</span>
+                      <span>${b.name}</span>
+                    </td>
+                    <td class="py-3 px-4">${b.location}</td>
+                    <td class="py-3 px-4">${b.storageClass}</td>
+                    <td class="py-3 px-4 font-medium">${b.size}</td>
+                    <td class="py-3 px-4">${b.objects}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-gray-100 text-[#3c4043]">${b.publicAccess}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // 7. BIGQUERY STUDIO VIEW
+    function renderBigQueryView() {
+      return `
+        <div class="max-w-7xl mx-auto space-y-5">
+          <!-- Interactive SQL Query Editor -->
+          <div class="bg-white border border-[#dadce0] rounded-lg overflow-hidden shadow-2xs">
+            <div class="px-4 py-2.5 bg-gray-50 border-b border-[#dadce0] flex items-center justify-between">
+              <div class="flex items-center space-x-2 text-xs font-medium text-[#202124]">
+                <span class="material-symbols-outlined text-[#1a73e8] text-[18px]">code</span>
+                <span>BigQuery Studio — Untitled Query</span>
+              </div>
+              <div class="flex items-center space-x-3">
+                <span class="text-[11px] text-green-700 flex items-center"><span class="material-symbols-outlined text-[14px] mr-1">check_circle</span>This query will process 412.4 MB when run.</span>
+                <button onclick="runSimulatedQuery()" class="px-3 py-1.5 bg-[#1a73e8] text-white rounded text-xs font-medium hover:bg-[#1765cc] flex items-center space-x-1">
+                  <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+                  <span>RUN</span>
+                </button>
+              </div>
+            </div>
+            <textarea id="bq-sql-editor" rows="5" class="w-full p-4 font-mono-code text-xs text-[#202124] focus:outline-none bg-[#fcfcfc]">SELECT
+  region,
+  service_tier,
+  COUNT(DISTINCT customer_id) AS active_enterprise_accounts,
+  ROUND(SUM(daily_revenue_usd), 2) AS total_revenue_usd
+FROM \`prod-core-infra-4012.analytics_prod_events.daily_telemetry\`
+WHERE event_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY)
+GROUP BY 1, 2
+ORDER BY total_revenue_usd DESC;</textarea>
+            <div id="bq-results-box" class="border-t border-[#dadce0] p-4 bg-white">
+              <div class="text-xs font-medium text-[#5f6368] mb-2">Query Results (Click RUN to execute)</div>
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-[#dadce0] bg-gray-50 text-[#5f6368]">
+                    <th class="py-2 px-3">Row</th>
+                    <th class="py-2 px-3">region</th>
+                    <th class="py-2 px-3">service_tier</th>
+                    <th class="py-2 px-3">active_enterprise_accounts</th>
+                    <th class="py-2 px-3">total_revenue_usd</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 font-mono-code">
+                  <tr><td class="py-2 px-3 text-gray-400">1</td><td class="py-2 px-3">us-central1</td><td class="py-2 px-3">ENTERPRISE_PLUS</td><td class="py-2 px-3">14,820</td><td class="py-2 px-3">$1,842,910.45</td></tr>
+                  <tr><td class="py-2 px-3 text-gray-400">2</td><td class="py-2 px-3">europe-west1</td><td class="py-2 px-3">ENTERPRISE_PLUS</td><td class="py-2 px-3">9,412</td><td class="py-2 px-3">$1,120,400.12</td></tr>
+                  <tr><td class="py-2 px-3 text-gray-400">3</td><td class="py-2 px-3">asia-northeast1</td><td class="py-2 px-3">STANDARD</td><td class="py-2 px-3">6,190</td><td class="py-2 px-3">$640,890.00</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Datasets Table -->
+          <div class="bg-white border border-[#dadce0] rounded-lg overflow-hidden">
+            <div class="px-4 py-3 border-b border-[#dadce0] bg-gray-50 text-xs font-medium text-[#202124]">Explorer — Project Datasets</div>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[#dadce0] text-[#5f6368]">
+                  <th class="py-3 px-4 font-medium">Dataset ID</th>
+                  <th class="py-3 px-4 font-medium">Location</th>
+                  <th class="py-3 px-4 font-medium">Tables</th>
+                  <th class="py-3 px-4 font-medium">Total Rows</th>
+                  <th class="py-3 px-4 font-medium">Logical Size</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${state.bigqueryDatasets.map(d => `
+                  <tr class="gcp-table-row">
+                    <td class="py-3 px-4 font-medium text-[#1a73e8]">${d.dataset}</td>
+                    <td class="py-3 px-4">${d.location}</td>
+                    <td class="py-3 px-4">${d.tables} tables</td>
+                    <td class="py-3 px-4">${d.totalRows}</td>
+                    <td class="py-3 px-4 font-medium">${d.size}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // 8. VERTEX AI VIEW
+    function renderVertexAiView() {
+      return `
+        <div class="max-w-7xl mx-auto space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white border border-[#dadce0] rounded-lg p-4">
+              <div class="flex items-center space-x-2 text-[#1a73e8] font-google font-medium text-sm">
+                <span class="material-symbols-outlined">spark</span>
+                <span>Model Garden (200+ Models)</span>
+              </div>
+              <p class="text-xs text-[#5f6368] mt-1.5">Deploy Gemini 2.5 Pro, Gemini Flash, Imagen 3, Veo, Claude, and Llama models with enterprise governance.</p>
+              <button onclick="toggleGeminiPanel()" class="mt-3 text-xs font-medium text-[#1a73e8] hover:underline">Open Vertex AI Prompt Studio →</button>
+            </div>
+            <div class="bg-white border border-[#dadce0] rounded-lg p-4">
+              <div class="flex items-center space-x-2 text-[#1a73e8] font-google font-medium text-sm">
+                <span class="material-symbols-outlined">smart_toy</span>
+                <span>Vertex AI Agent Builder</span>
+              </div>
+              <p class="text-xs text-[#5f6368] mt-1.5">Ground generative AI agents on BigQuery, Cloud Storage, and enterprise APIs with RAG.</p>
+              <button onclick="showToast('All 4 Enterprise RAG Search datastores are synced and indexed.')" class="mt-3 text-xs font-medium text-[#1a73e8] hover:underline">Inspect Grounding Datastores →</button>
+            </div>
+            <div class="bg-white border border-[#dadce0] rounded-lg p-4">
+              <div class="flex items-center space-x-2 text-[#1a73e8] font-google font-medium text-sm">
+                <span class="material-symbols-outlined">memory</span>
+                <span>Cloud TPU v5p & GPU Pods</span>
+              </div>
+              <p class="text-xs text-[#5f6368] mt-1.5">Active training reservation: 64x TPU v5p chips in <code>us-central1</code> at 94% utilization.</p>
+              <button onclick="openCreateModal('vertex')" class="mt-3 text-xs font-medium text-[#1a73e8] hover:underline">+ Deploy New Endpoint →</button>
+            </div>
+          </div>
+
+          <div class="bg-white border border-[#dadce0] rounded-lg overflow-hidden">
+            <div class="px-4 py-3 border-b border-[#dadce0] bg-gray-50 text-xs font-medium text-[#202124]">Deployed Model Endpoints</div>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[#dadce0] text-[#5f6368]">
+                  <th class="py-3 px-4 font-medium">Status</th>
+                  <th class="py-3 px-4 font-medium">Model Name</th>
+                  <th class="py-3 px-4 font-medium">Architecture</th>
+                  <th class="py-3 px-4 font-medium">Endpoint URI</th>
+                  <th class="py-3 px-4 font-medium">P95 Latency</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${state.vertexModels.map(m => `
+                  <tr class="gcp-table-row">
+                    <td class="py-3 px-4 text-green-700 font-medium"><span class="material-symbols-outlined text-[16px] mr-1 filled text-green-600">check_circle</span>${m.status}</td>
+                    <td class="py-3 px-4 font-medium text-[#1a73e8]">${m.name}</td>
+                    <td class="py-3 px-4">${m.type}</td>
+                    <td class="py-3 px-4 font-mono-code">${m.endpoint}</td>
+                    <td class="py-3 px-4 font-medium">${m.latency}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // 9. VPC NETWORKING VIEW
+    function renderVpcView() {
+      return `
+        <div class="max-w-7xl mx-auto space-y-5">
+          <div class="bg-white border border-[#dadce0] rounded-lg overflow-hidden">
+            <div class="px-4 py-3 border-b border-[#dadce0] bg-gray-50 text-xs font-medium text-[#202124]">VPC Networks & Subnets</div>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[#dadce0] text-[#5f6368]">
+                  <th class="py-3 px-4 font-medium">VPC Name</th>
+                  <th class="py-3 px-4 font-medium">Subnet Mode</th>
+                  <th class="py-3 px-4 font-medium">Subnets</th>
+                  <th class="py-3 px-4 font-medium">Routing Mode</th>
+                  <th class="py-3 px-4 font-medium">Firewall Rules</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                <tr class="gcp-table-row">
+                  <td class="py-3 px-4 font-medium text-[#1a73e8]">prod-global-shared-vpc</td>
+                  <td class="py-3 px-4">Custom</td>
+                  <td class="py-3 px-4">6 subnets (10.128.0.0/20, 10.142.0.0/20)</td>
+                  <td class="py-3 px-4">Global</td>
+                  <td class="py-3 px-4">18 active rules</td>
+                </tr>
+                <tr class="gcp-table-row">
+                  <td class="py-3 px-4 font-medium text-[#1a73e8]">gke-private-service-mesh</td>
+                  <td class="py-3 px-4">Custom</td>
+                  <td class="py-3 px-4">3 subnets (172.16.0.0/16)</td>
+                  <td class="py-3 px-4">Global</td>
+                  <td class="py-3 px-4">11 active rules</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // 10. IAM & ADMIN VIEW
+    function renderIamView() {
+      return `
+        <div class="max-w-7xl mx-auto space-y-5">
+          <div class="bg-white border border-[#dadce0] rounded-lg overflow-hidden">
+            <div class="px-4 py-3 border-b border-[#dadce0] bg-gray-50 flex justify-between items-center">
+              <span class="text-xs font-medium text-[#202124]">Permissions for project "${state.projects[state.activeProjectIndex].name}"</span>
+              <button onclick="openCreateModal('iam')" class="text-xs font-medium text-[#1a73e8] hover:underline">+ Grant Access</button>
+            </div>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[#dadce0] text-[#5f6368]">
+                  <th class="py-3 px-4 font-medium">Principal</th>
+                  <th class="py-3 px-4 font-medium">Name</th>
+                  <th class="py-3 px-4 font-medium">Assigned IAM Roles</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${state.iamMembers.map(m => `
+                  <tr class="gcp-table-row">
+                    <td class="py-3 px-4 font-mono-code text-[#202124]">${m.principal}</td>
+                    <td class="py-3 px-4 text-[#5f6368]">${m.name}</td>
+                    <td class="py-3 px-4">
+                      <div class="flex flex-wrap gap-1.5">
+                        ${m.roles.map(r => `<span class="px-2 py-0.5 rounded bg-blue-50 text-[#1a73e8] font-medium">${r}</span>`).join('')}
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // 11. BILLING VIEW
+    function renderBillingView() {
+      return `
+        <div class="max-w-7xl mx-auto space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white border border-[#dadce0] rounded-lg p-5">
+              <div class="text-xs text-[#5f6368]">Current Month Spend</div>
+              <div class="text-2xl font-google font-medium mt-1">$14,892.40</div>
+              <div class="text-xs text-green-600 mt-1">↓ 4.2% vs last billing cycle</div>
+            </div>
+            <div class="bg-white border border-[#dadce0] rounded-lg p-5">
+              <div class="text-xs text-[#5f6368]">Committed Use Savings</div>
+              <div class="text-2xl font-google font-medium text-[#1a73e8] mt-1">$3,910.00</div>
+              <div class="text-xs text-[#5f6368] mt-1">3-Year Compute & BigQuery Slots</div>
+            </div>
+            <div class="bg-white border border-[#dadce0] rounded-lg p-5">
+              <div class="text-xs text-[#5f6368]">Active Budget Alert</div>
+              <div class="text-2xl font-google font-medium mt-1">$35,000.00</div>
+              <div class="text-xs text-[#5f6368] mt-1">42.5% utilized (Alerts at 50%, 80%, 100%)</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 12. COMPREHENSIVE OVERVIEW VIEW FOR ALL OTHER 25+ GCP SERVICES
+    function renderGenericComprehensiveServiceView(service, project) {
+      return `
+        <div class="max-w-6xl mx-auto space-y-5">
+          <div class="bg-white border border-[#dadce0] rounded-lg p-6 shadow-2xs">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-gray-100">
+              <div class="flex items-start space-x-4">
+                <div class="w-12 h-12 rounded-xl bg-[#e8f0fe] text-[#1a73e8] flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[28px]">${service.icon}</span>
+                </div>
+                <div>
+                  <div class="flex items-center space-x-2">
+                    <h2 class="font-google text-xl font-medium text-[#202124]">${service.name}</h2>
+                    <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">API Enabled</span>
+                  </div>
+                  <p class="text-sm text-[#5f6368] mt-1">${service.tagline}</p>
+                </div>
+              </div>
+              <div class="flex items-center space-x-2 shrink-0">
+                <button onclick="runShellCommand('gcloud services list --enabled | grep -i ${service.id}')" class="px-3.5 py-2 border border-[#dadce0] rounded text-xs font-medium text-[#1a73e8] hover:bg-blue-50 flex items-center space-x-1">
+                  <span class="material-symbols-outlined text-[16px]">terminal</span>
+                  <span>CLI INSPECT</span>
+                </button>
+                <button onclick="showToast('Provisioned new ${service.name} resource in ${project.region}!')" class="px-4 py-2 bg-[#1a73e8] text-white rounded text-xs font-medium hover:bg-[#1765cc]">
+                  + CREATE RESOURCE
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Sub-module Cards -->
+            <div class="mt-5">
+              <h3 class="text-xs font-medium uppercase tracking-wider text-[#5f6368] mb-3">Service Capabilities & Sub-Consoles</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${(service.subLinks || ['Overview', 'Configuration', 'Metrics']).map((sub, i) => `
+                  <div onclick="navigateTo('${service.id}', '${sub}')" class="p-4 rounded-lg border ${state.currentSubView === sub ? 'border-[#1a73e8] bg-blue-50/40' : 'border-[#dadce0] hover:border-[#1a73e8]'} cursor-pointer transition">
+                    <div class="flex items-center justify-between">
+                      <span class="font-google text-sm font-medium text-[#202124]">${sub}</span>
+                      <span class="material-symbols-outlined text-[#1a73e8] text-[18px]">arrow_forward</span>
+                    </div>
+                    <p class="text-xs text-[#5f6368] mt-1.5">Active section: <strong>${sub}</strong> for project <code>${project.id}</code> in <code>${project.region}</code>.</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Live Telemetry & SLA Panel -->
+            <div class="mt-6 pt-5 border-t border-gray-100 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div class="p-3.5 bg-gray-50 rounded border border-gray-200">
+                <div class="text-[#5f6368]">Service Endpoint</div>
+                <div class="font-mono-code font-medium text-[#202124] mt-1">${service.id}.googleapis.com</div>
+              </div>
+              <div class="p-3.5 bg-gray-50 rounded border border-gray-200">
+                <div class="text-[#5f6368]">Availability SLA & Status</div>
+                <div class="font-medium text-green-700 mt-1">99.99% SLA — Operational</div>
+              </div>
+              <div class="p-3.5 bg-gray-50 rounded border border-gray-200">
+                <div class="text-[#5f6368]">IAM & VPC Service Controls</div>
+                <div class="font-medium text-[#202124] mt-1">Protected by Perimeter-Prod-01</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // DRAWER, SEARCH, PROJECT SWITCHER, AND INTERACTIVE ACTIONS
+    // =========================================================================
+    function toggleDrawer(force) {
+      const drawer = document.getElementById('nav-drawer');
+      const backdrop = document.getElementById('nav-drawer-backdrop');
+      const isOpen = !drawer.classList.contains('-translate-x-full');
+      const shouldOpen = force !== undefined ? force : !isOpen;
+
+      if (shouldOpen) {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function renderDrawerMenu(filterText = '') {
+      const container = document.getElementById('drawer-menu-list');
+      const q = filterText.toLowerCase();
+      const categories = [...new Set(GCP_SERVICES.map(s => s.category))];
+
+      container.innerHTML = categories.map(cat => {
+        const matches = GCP_SERVICES.filter(s => s.category === cat && (s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q)));
+        if (matches.length === 0) return '';
+        return `
+          <div class="mb-2">
+            <div class="px-4 py-1 text-[11px] font-bold uppercase tracking-wider text-[#5f6368]">${cat}</div>
+            ${matches.map(s => `
+              <button onclick="navigateTo('${s.id}'); toggleDrawer(false);" class="w-full px-4 py-1.5 flex items-center space-x-3 text-left text-[13px] hover:bg-gray-100 ${state.currentService === s.id ? 'bg-[#e8f0fe] text-[#1a73e8] font-medium' : 'text-[#3c4043]'}">
+                <span class="material-symbols-outlined text-[18px] ${state.currentService === s.id ? 'text-[#1a73e8]' : 'text-[#5f6368]'}">${s.icon}</span>
+                <span class="truncate">${s.name}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleGlobalSearch(query) {
+      const dropdown = document.getElementById('global-search-dropdown');
+      const q = query.trim().toLowerCase();
+      dropdown.classList.remove('hidden');
+
+      const matchedServices = GCP_SERVICES.filter(s => s.name.toLowerCase().includes(q) || s.tagline.toLowerCase().includes(q)).slice(0, 6);
+      const matchedVms = state.vms.filter(v => v.name.toLowerCase().includes(q));
+
+      let html = `<div class="p-2 text-[11px] font-bold uppercase text-[#5f6368] border-b border-gray-100">Products & Services</div>`;
+      html += matchedServices.map(s => `
+        <div onclick="navigateTo('${s.id}'); document.getElementById('global-search-dropdown').classList.add('hidden');" class="px-4 py-2.5 hover:bg-gray-100 cursor-pointer flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <span class="material-symbols-outlined text-[#1a73e8]">${s.icon}</span>
+            <div>
+              <div class="text-sm font-medium text-[#202124]">${s.name}</div>
+              <div class="text-xs text-[#5f6368] truncate max-w-md">${s.tagline}</div>
+            </div>
+          </div>
+          <span class="text-[11px] text-[#5f6368]">${s.category}</span>
+        </div>
+      `).join('');
+
+      if (matchedVms.length > 0 && q.length > 0) {
+        html += `<div class="p-2 text-[11px] font-bold uppercase text-[#5f6368] border-y border-gray-100">Compute Resources</div>`;
+        html += matchedVms.map(v => `
+          <div onclick="navigateTo('compute'); document.getElementById('global-search-dropdown').classList.add('hidden');" class="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center space-x-3 text-xs">
+            <span class="material-symbols-outlined text-green-600 text-[18px]">dns</span>
+            <span class="font-medium">${v.name}</span>
+            <span class="text-[#5f6368]">(${v.zone})</span>
+          </div>
+        `).join('');
+      }
+
+      dropdown.innerHTML = html;
+    }
+
+    function togglePinService(serviceId) {
+      if (state.pinnedServices.includes(serviceId)) {
+        state.pinnedServices = state.pinnedServices.filter(id => id !== serviceId);
+        showToast('Unpinned service from navigation sidebar.');
+      } else {
+        state.pinnedServices.push(serviceId);
+        showToast('Pinned service to navigation sidebar.');
+      }
+      renderServiceCanvas(GCP_SERVICES.find(s => s.id === state.currentService));
+    }
+
+    function filterDirectoryCards(query) {
+      const q = query.toLowerCase();
+      document.querySelectorAll('.directory-card').forEach(card => {
+        const text = card.getAttribute('data-service-name');
+        card.style.display = text.includes(q) ? 'flex' : 'none';
+      });
+    }
+
+    // =========================================================================
+    // PROJECT SWITCHER MODAL
+    // =========================================================================
+    function toggleProjectModal(force) {
+      const modal = document.getElementById('project-modal');
+      const shouldOpen = force !== undefined ? force : modal.classList.contains('hidden');
+      if (shouldOpen) {
+        renderProjectTable();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function renderProjectTable() {
+      const tbody = document.getElementById('project-list-tbody');
+      tbody.innerHTML = state.projects.map((p, idx) => `
+        <tr onclick="selectProject(${idx})" class="border-b border-gray-100 hover:bg-blue-50 cursor-pointer ${idx === state.activeProjectIndex ? 'bg-blue-50/70 font-medium' : ''}">
+          <td class="py-3 px-6 text-[#1a73e8] flex items-center space-x-2">
+            <span class="material-symbols-outlined text-[18px]">${idx === state.activeProjectIndex ? 'check' : 'workspaces'}</span>
+            <span>${p.name}</span>
+          </td>
+          <td class="py-3 px-6 font-mono-code text-xs text-[#5f6368]">${p.id}</td>
+          <td class="py-3 px-6 text-xs"><span class="px-2 py-0.5 rounded bg-gray-100">${p.env}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function selectProject(idx) {
+      state.activeProjectIndex = idx;
+      document.getElementById('current-project-name').textContent = state.projects[idx].name;
+      toggleProjectModal(false);
+      navigateTo(state.currentService);
+      showToast(`Switched active project to ${state.projects[idx].name}`);
+    }
+
+    function createNewProject() {
+      const idNum = Math.floor(1000 + Math.random() * 9000);
+      const newProj = {
+        name: `sandbox-workspace-${idNum}`,
+        id: `sandbox-ws-${idNum}`,
+        number: `${Math.floor(100000000000 + Math.random() * 900000000000)}`,
+        env: 'Sandbox',
+        region: 'us-central1'
+      };
+      state.projects.push(newProj);
+      selectProject(state.projects.length - 1);
+    }
+
+    // =========================================================================
+    // INTERACTIVE RESOURCE CREATION & ACTIONS
+    // =========================================================================
+    function openCreateModal(type) {
+      const modal = document.getElementById('action-modal');
+      const title = document.getElementById('action-modal-title');
+      const body = document.getElementById('action-modal-body');
+      const submitBtn = document.getElementById('action-modal-submit');
+
+      if (type === 'vm') {
+        title.textContent = 'Create a Compute Engine VM Instance';
+        body.innerHTML = `
+          <div>
+            <label class="block text-xs font-medium text-[#3c4043] mb-1">Instance Name</label>
+            <input id="new-vm-name" type="text" value="prod-app-node-0${state.vms.length + 1}" class="w-full px-3 py-2 border border-[#dadce0] rounded text-sm">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-[#3c4043] mb-1">Zone</label>
+              <select id="new-vm-zone" class="w-full px-3 py-2 border border-[#dadce0] rounded text-sm bg-white">
+                <option>us-central1-a</option>
+                <option>us-east4-b</option>
+                <option>europe-west1-c</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#3c4043] mb-1">Machine Type</label>
+              <select id="new-vm-machine" class="w-full px-3 py-2 border border-[#dadce0] rounded text-sm bg-white">
+                <option>e2-standard-4 (4 vCPU, 16 GB)</option>
+                <option>n2-standard-8 (8 vCPU, 32 GB)</option>
+                <option>c3-highcpu-16 (16 vCPU, 32 GB)</option>
+              </select>
+            </div>
+          </div>
+        `;
+        submitBtn.onclick = () => {
+          const name = document.getElementById('new-vm-name').value || 'instance-1';
+          const zone = document.getElementById('new-vm-zone').value;
+          const machine = document.getElementById('new-vm-machine').value.split(' ')[0];
+          state.vms.unshift({
+            name, zone, machine,
+            internalIp: `10.128.0.${10 + state.vms.length}`,
+            externalIp: `34.135.${Math.floor(Math.random()*200)}.${Math.floor(Math.random()*200)}`,
+            status: 'RUNNING',
+            os: 'Debian 12'
+          });
+          closeActionModal();
+          navigateTo('compute');
+          showToast(`Created VM instance "${name}" in ${zone}.`);
+        };
+      } else if (type === 'gke') {
+        title.textContent = 'Create a Google Kubernetes Engine Cluster';
+        body.innerHTML = `
+          <div>
+            <label class="block text-xs font-medium text-[#3c4043] mb-1">Cluster Name</label>
+            <input id="new-gke-name" type="text" value="autopilot-cluster-${state.gkeClusters.length + 1}" class="w-full px-3 py-2 border border-[#dadce0] rounded text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#3c4043] mb-1">Operation Mode</label>
+            <select id="new-gke-mode" class="w-full px-3 py-2 border border-[#dadce0] rounded text-sm bg-white">
+              <option>Autopilot (Google manages nodes & scaling)</option>
+              <option>Standard (Full node pool control)</option>
+            </select>
+          </div>
+        `;
+        submitBtn.onclick = () => {
+          const name = document.getElementById('new-gke-name').value;
+          const mode = document.getElementById('new-gke-mode').value.split(' ')[0];
+          state.gkeClusters.unshift({
+            name, mode, location: 'us-central1', version: '1.31.1-gke.1846000',
+            nodes: 3, vcpus: 12, memory: '48 GB', status: 'RUNNING'
+          });
+          closeActionModal();
+          navigateTo('gke');
+          showToast(`Provisioned GKE ${mode} cluster "${name}".`);
+        };
+      } else if (type === 'cloudrun') {
+        title.textContent = 'Deploy Cloud Run Container Service';
+        body.innerHTML = `
+          <div>
+            <label class="block text-xs font-medium text-[#3c4043] mb-1">Container Image URL</label>
+            <input type="text" value="us-central1-docker.pkg.dev/prod-core/apps/api:v2.4" class="w-full px-3 py-2 border border-[#dadce0] rounded text-sm font-mono-code">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#3c4043] mb-1">Service Name</label>
+            <input id="new-run-name" type="text" value="recommendation-service" class="w-full px-3 py-2 border border-[#dadce0] rounded text-sm">
+          </div>
+        `;
+        submitBtn.onclick = () => {
+          const name = document.getElementById('new-run-name').value;
+          state.cloudRunServices.unshift({
+            name, region: 'us-central1', url: `https://${name}-84920.a.run.app`,
+            ingress: 'All', cpu: '2 vCPU', memory: '1 GiB', requestsPerSec: '0 req/s', status: 'Healthy'
+          });
+          closeActionModal();
+          navigateTo('cloudrun');
+          showToast(`Deployed Cloud Run service "${name}" and routed 100% traffic.`);
+        };
+      } else if (type === 'bucket') {
+        title.textContent = 'Create a Cloud Storage Bucket';
+        body.innerHTML = `
+          <div>
+            <label class="block text-xs font-medium text-[#3c4043] mb-1">Globally Unique Bucket Name</label>
+            <input id="new-bucket-name" type="text" value="enterprise-analytics-export-${Math.floor(100+Math.random()*900)}" class="w-full px-3 py-2 border border-[#dadce0] rounded text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#3c4043] mb-1">Default Storage Class</label>
+            <select id="new-bucket-class" class="w-full px-3 py-2 border border-[#dadce0] rounded text-sm bg-white">
+              <option>Standard</option>
+              <option>Nearline</option>
+              <option>Coldline</option>
+              <option>Archive</option>
+            </select>
+          </div>
+        `;
+        submitBtn.onclick = () => {
+          const name = document.getElementById('new-bucket-name').value;
+          const storageClass = document.getElementById('new-bucket-class').value;
+          state.buckets.unshift({
+            name, location: 'US (multi-region)', storageClass, size: '0 B', objects: '0', publicAccess: 'Not public'
+          });
+          closeActionModal();
+          navigateTo('storage');
+          showToast(`Created bucket gs://${name}`);
+        };
+      } else if (type === 'vertex') {
+        title.textContent = 'Deploy Model to Vertex AI Endpoint';
+        body.innerHTML = `
+          <div>
+            <label class="block text-xs font-medium text-[#3c4043] mb-1">Select Foundation or Custom Model</label>
+            <select id="new-vertex-model" class="w-full px-3 py-2 border border-[#dadce0] rounded text-sm bg-white">
+              <option>gemini-2.5-flash-tuned-v1</option>
+              <option>imagen-3.0-generate-002</option>
+              <option>fraud-detection-gnn-v2</option>
+            </select>
+          </div>
+        `;
+        submitBtn.onclick = () => {
+          const name = document.getElementById('new-vertex-model').value;
+          state.vertexModels.unshift({
+            name, type: 'Managed Endpoint', endpoint: 'us-central1-aiplatform.googleapis.com', latency: '45 ms', status: 'Deployed'
+          });
+          closeActionModal();
+          navigateTo('vertexai');
+          showToast(`Deployed "${name}" to Vertex AI Online Prediction.`);
+        };
+      } else if (type === 'iam') {
+        title.textContent = 'Grant Access to Project';
+        body.innerHTML = `
+          <div>
+            <label class="block text-xs font-medium text-[#3c4043] mb-1">New Principal (Email or Service Account)</label>
+            <input id="new-iam-email" type="text" placeholder="engineer@enterprise-cloud.io" class="w-full px-3 py-2 border border-[#dadce0] rounded text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#3c4043] mb-1">Select Role</label>
+            <select id="new-iam-role" class="w-full px-3 py-2 border border-[#dadce0] rounded text-sm bg-white">
+              <option>Kubernetes Engine Developer</option>
+              <option>BigQuery Data Viewer</option>
+              <option>Cloud Run Admin</option>
+              <option>Vertex AI Administrator</option>
+            </select>
+          </div>
+        `;
+        submitBtn.onclick = () => {
+          const principal = document.getElementById('new-iam-email').value || 'developer@enterprise-cloud.io';
+          const role = document.getElementById('new-iam-role').value;
+          state.iamMembers.push({ principal, name: 'Cloud Principal', roles: [role] });
+          closeActionModal();
+          navigateTo('iam');
+          showToast(`IAM policy updated for ${principal}`);
+        };
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeActionModal() {
+      document.getElementById('action-modal').classList.add('hidden');
+    }
+
+    function toggleVmState(idx) {
+      const vm = state.vms[idx];
+      vm.status = vm.status === 'RUNNING' ? 'STOPPED' : 'RUNNING';
+      renderServiceCanvas(GCP_SERVICES.find(s => s.id === 'compute'));
+      showToast(`VM "${vm.name}" is now ${vm.status}.`);
+    }
+
+    function openSshSession(vmName, zone) {
+      toggleCloudShell(true);
+      runShellCommand(`gcloud compute ssh ${vmName} --zone=${zone}`);
+    }
+
+    function connectGkeShell(clusterName, location) {
+      toggleCloudShell(true);
+      runShellCommand(`gcloud container clusters get-credentials ${clusterName} --region=${location}`);
+    }
+
+    function runSimulatedQuery() {
+      showToast('BigQuery job completed in 0.8 sec (412.4 MB processed, cached).');
+    }
+
+    function refreshCurrentView() {
+      renderServiceCanvas(GCP_SERVICES.find(s => s.id === state.currentService) || GCP_SERVICES[0]);
+      showToast('Console resources refreshed.');
+    }
+
+    // =========================================================================
+    // CLOUD SHELL TERMINAL ENGINE
+    // =========================================================================
+    function toggleCloudShell(force) {
+      const drawer = document.getElementById('cloud-shell-drawer');
+      const shouldOpen = force !== undefined ? force : drawer.classList.contains('hidden');
+      if (shouldOpen) {
+        drawer.classList.remove('hidden');
+        document.getElementById('shell-input').focus();
+      } else {
+        drawer.classList.add('hidden');
+      }
+    }
+
+    function handleShellKey(e) {
+      if (e.key === 'Enter') {
+        const input = e.target;
+        const cmd = input.value.trim();
+        if (cmd) {
+          runShellCommand(cmd);
+          input.value = '';
+        }
+      }
+    }
+
+    function runShellCommand(cmd) {
+      const out = document.getElementById('shell-output');
+      const project = state.projects[state.activeProjectIndex];
+      let response = '';
+
+      if (cmd === 'help') {
+        response = `Available commands:\n  gcloud projects list\n  gcloud compute instances list\n  kubectl get pods -A\n  gsutil ls\n  bq ls\n  clear`;
+      } else if (cmd === 'clear') {
+        out.innerHTML = '';
+        return;
+      } else if (cmd.includes('projects list')) {
+        response = `PROJECT_ID                  NAME                        PROJECT_NUMBER\n` +
+          state.projects.map(p => `${p.id.padEnd(28)}${p.name.padEnd(28)}${p.number}`).join('\n');
+      } else if (cmd.includes('compute instances list')) {
+        response = `NAME                      ZONE            MACHINE_TYPE    INTERNAL_IP   STATUS\n` +
+          state.vms.map(v => `${v.name.padEnd(26)}${v.zone.padEnd(16)}${v.machine.padEnd(16)}${v.internalIp.padEnd(14)}${v.status}`).join('\n');
+      } else if (cmd.includes('kubectl get pods')) {
+        response = `NAMESPACE     NAME                                      READY   STATUS    RESTARTS   AGE\nproduction    checkout-api-7f8b9c6d4-x92kp              1/1     Running   0          4d\nproduction    vertex-inference-proxy-5d4c8b7f-m21lq     1/1     Running   0          2d\nkube-system   coredns-69f9c977-8812a                    1/1     Running   0          18d`;
+      } else if (cmd.includes('gsutil ls')) {
+        response = state.buckets.map(b => `gs://${b.name}/`).join('\n');
+      } else if (cmd.includes('gcloud compute ssh')) {
+        response = `Updating project ssh metadata...\nConnected to ${cmd.split(' ')[3]} (Debian GNU/Linux 12). Type 'exit' to return.`;
+      } else if (cmd.includes('get-credentials')) {
+        response = `Fetching cluster endpoint and auth data.\nkubeconfig entry generated for ${cmd.split(' ')[4]} in project ${project.id}.`;
+      } else {
+        response = `Executed: ${cmd} (exit code 0)`;
+      }
+
+      out.innerHTML += `
+        <div><span class="text-green-400">architect@cloudshell:~ (${project.id})$</span> <span class="text-white">${cmd}</span></div>
+        <pre class="text-gray-300 whitespace-pre-wrap">${response}</pre>
+      `;
+      out.scrollTop = out.scrollHeight;
+    }
+
+    // =========================================================================
+    // RIGHT SIDE PANEL: GEMINI CLOUD ASSIST, INSPECTOR, NOTIFICATIONS
+    // =========================================================================
+    function toggleGeminiPanel() {
+      const panel = document.getElementById('right-panel');
+      document.getElementById('right-panel-icon').textContent = 'spark';
+      document.getElementById('right-panel-title').textContent = 'Gemini Cloud Assist';
+      document.getElementById('right-panel-content').innerHTML = `
+        <div class="p-3 rounded-lg bg-blue-50 border border-blue-100 text-xs text-[#202124] leading-relaxed">
+          Hi! I'm <strong>Gemini Cloud Assist</strong>. I have full context of your active project (<code>${state.projects[state.activeProjectIndex].name}</code>). Ask me to generate Terraform, debug GKE pods, or optimize BigQuery SQL.
+        </div>
+        <div class="space-y-2">
+          <div class="text-[11px] font-medium text-[#5f6368] uppercase">Suggested Prompts</div>
+          <button onclick="askGeminiPrompt('Generate Terraform for a private GKE Autopilot cluster')" class="w-full text-left p-2.5 rounded border border-[#dadce0] hover:border-[#1a73e8] text-xs text-[#3c4043]">
+            "Generate Terraform for a private GKE Autopilot cluster"
+          </button>
+          <button onclick="askGeminiPrompt('Analyze current project spend and recommend CUD savings')" class="w-full text-left p-2.5 rounded border border-[#dadce0] hover:border-[#1a73e8] text-xs text-[#3c4043]">
+            "Analyze current project spend and recommend CUD savings"
+          </button>
+        </div>
+        <div id="gemini-chat-log" class="space-y-3 text-xs"></div>
+        <div class="pt-2 border-t border-gray-100 flex space-x-2">
+          <input id="gemini-prompt-input" type="text" placeholder="Ask Gemini about your GCP infrastructure..." class="flex-1 px-3 py-2 border border-[#dadce0] rounded text-xs focus:outline-none focus:border-[#1a73e8]" onkeydown="if(event.key==='Enter') askGeminiPrompt(this.value)">
+          <button onclick="askGeminiPrompt(document.getElementById('gemini-prompt-input').value)" class="px-3 py-2 bg-[#1a73e8] text-white rounded text-xs font-medium">Ask</button>
+        </div>
+      `;
+      panel.classList.remove('hidden');
+    }
+
+    function askGeminiPrompt(promptText) {
+      if (!promptText) return;
+      const log = document.getElementById('gemini-chat-log');
+      const input = document.getElementById('gemini-prompt-input');
+      if (input) input.value = '';
+
+      let reply = `Based on your current infrastructure in <strong>${state.projects[state.activeProjectIndex].name}</strong>, all ${state.vms.length} Compute Engine VMs and ${state.gkeClusters.length} GKE clusters are healthy. Enabling Cloud CDN on your external HTTPS Load Balancer can reduce egress latency by ~38%.`;
+      if (promptText.toLowerCase().includes('terraform')) {
+        reply = `Here is a ready-to-apply Terraform snippet:\n<pre class="mt-2 p-2 bg-gray-900 text-green-400 rounded font-mono-code overflow-x-auto">resource "google_container_cluster" "primary" {\n  name     = "prod-autopilot"\n  location = "us-central1"\n  enable_autopilot = true\n}</pre>`;
+      }
+
+      log.innerHTML += `
+        <div class="p-2.5 rounded bg-gray-100 text-[#202124] font-medium">${promptText}</div>
+        <div class="p-2.5 rounded bg-white border border-[#dadce0] text-[#3c4043] leading-relaxed">${reply}</div>
+      `;
+    }
+
+    function inspectResource(title, detailsObj) {
+      const panel = document.getElementById('right-panel');
+      document.getElementById('right-panel-icon').textContent = 'info';
+      document.getElementById('right-panel-title').textContent = title;
+      document.getElementById('right-panel-content').innerHTML = `
+        <div class="space-y-3 text-xs">
+          <div class="p-3 bg-gray-50 rounded border border-gray-200 space-y-2">
+            ${Object.entries(detailsObj).map(([k, v]) => `
+              <div class="flex justify-between py-1 border-b border-gray-100 last:border-0">
+                <span class="text-[#5f6368]">${k}</span>
+                <span class="font-mono-code font-medium text-[#202124]">${v}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="p-3 bg-blue-50/60 border border-blue-100 rounded">
+            <div class="font-medium text-[#1a73e8]">Cloud Monitoring Telemetry</div>
+            <div class="mt-2 space-y-1.5">
+              <div class="flex justify-between"><span>CPU Utilization</span><span>34.2%</span></div>
+              <div class="w-full bg-gray-200 h-1.5 rounded"><div class="bg-[#1a73e8] h-1.5 rounded" style="width:34%"></div></div>
+              <div class="flex justify-between mt-2"><span>Memory Utilization</span><span>61.8%</span></div>
+              <div class="w-full bg-gray-200 h-1.5 rounded"><div class="bg-[#34a853] h-1.5 rounded" style="width:62%"></div></div>
+            </div>
+          </div>
+        </div>
+      `;
+      panel.classList.remove('hidden');
+    }
+
+    function toggleNotifications() {
+      const panel = document.getElementById('right-panel');
+      document.getElementById('notif-badge').classList.add('hidden');
+      document.getElementById('right-panel-icon').textContent = 'notifications';
+      document.getElementById('right-panel-title').textContent = 'Notifications & Operations';
+      document.getElementById('right-panel-content').innerHTML = `
+        <div class="space-y-3 text-xs">
+          <div class="p-3 border border-[#dadce0] rounded-lg">
+            <div class="flex items-center text-green-700 font-medium"><span class="material-symbols-outlined text-[16px] mr-1">check_circle</span>GKE Control Plane Upgraded</div>
+            <p class="text-[#5f6368] mt-1">Cluster <code>prod-gke-autopilot-us</code> upgraded to v1.31.1-gke.1846000 with zero downtime.</p>
+            <div class="text-[11px] text-gray-400 mt-1">18 minutes ago</div>
+          </div>
+          <div class="p-3 border border-[#dadce0] rounded-lg">
+            <div class="flex items-center text-[#1a73e8] font-medium"><span class="material-symbols-outlined text-[16px] mr-1">analytics</span>BigQuery Scheduled Query Succeeded</div>
+            <p class="text-[#5f6368] mt-1">Daily telemetry aggregation wrote 14.2M rows to <code>analytics_prod_events</code>.</p>
+            <div class="text-[11px] text-gray-400 mt-1">1 hour ago</div>
+          </div>
+        </div>
+      `;
+      panel.classList.remove('hidden');
+    }
+
+    function closeRightPanel() {
+      document.getElementById('right-panel').classList.add('hidden');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast-enter bg-[#323232] text-white text-xs px-4 py-3 rounded shadow-lg flex items-center space-x-2 pointer-events-auto';
+      toast.innerHTML = `<span class="material-symbols-outlined text-[16px] text-blue-300">info</span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+      }, 3600);
+    }
+  </script>
+</body>
+</html>

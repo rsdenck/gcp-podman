@@ -1,0 +1,23 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Podman
+        uses: redhat-actions/podman-action@v1
+
+      - name: Build image
+        run: |
+          make build REGISTRY=ghcr.io/rsdenck VERSION=${GITHUB_REF##*/}
+
+      - name: Push to GHCR
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io -u ${{ github.actor }} --password-stdin
+          make push REGISTRY=ghcr.io/rsdenck VERSION=${GITHUB_REF##*/}

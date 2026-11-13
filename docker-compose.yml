@@ -1,0 +1,32 @@
+version: "3.8"
+
+services:
+  gcp-sim-web:
+    image: ghcr.io/rsdenck/gcp-sim-web:1.0.0
+    container_name: gcp-sim-web
+    network_mode: host
+    ports:
+      - "8080:8080"
+    restart: always
+    environment:
+      - GCP_STATE_DIR=/var/lib/gcp-sim
+      - GCP_PROJECT_ID=prod-core-infra-4012
+      - GCP_PROJECT_NUMBER=849201948210
+      - GCP_PROJECT_NAME=prod-core-infrastructure
+      - GCP_REGION=us-central1
+      - GCP_NETWORK_CIDR=10.124.20.0/24
+    volumes:
+      - /var/lib/gcp-sim:/var/lib/gcp-sim:Z
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  gcp-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.124.20.0/24

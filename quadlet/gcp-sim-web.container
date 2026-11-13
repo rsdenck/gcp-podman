@@ -1,0 +1,25 @@
+[Unit]
+Description=GCP Podman Simulator Web (gcp-sim-web)
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+ContainerName=gcp-sim-web
+Image=ghcr.io/rsdenck/gcp-sim-web:latest
+PublishPort=8080:8080
+RestartPolicy=always
+HealthCmd="curl -f http://127.0.0.1:8080/health || exit 1"
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=10s
+Env=GCP_STATE_DIR=/var/lib/gcp-sim
+Env=GCP_PROJECT_ID=prod-core-infra-4012
+Env=GCP_PROJECT_NUMBER=849201948210
+Env=GCP_PROJECT_NAME=prod-core-infrastructure
+Env=GCP_REGION=us-central1
+Env=GCP_NETWORK_CIDR=10.124.20.0/24
+Volume=/var/lib/gcp-sim:/var/lib/gcp-sim:Z
+
+[Install]
+WantedBy=multi-user.target
