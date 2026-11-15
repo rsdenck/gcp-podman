@@ -423,8 +423,10 @@ def compute_list_operations(project, zone):
 @app.route("/api/v1/operations", methods=["GET"])
 def api_operations():
     ops = []
-    for entry in sorted(os.listdir(COMPLETED_DIR), reverse=True)[:50]:
-        data = _read_json(os.path.join(COMPLETED_DIR, entry))
+    for entry in sorted(os.listdir(OPERATIONS_DIR), reverse=True)[:50]:
+        if not entry.endswith(".json"):
+            continue
+        data = _read_json(os.path.join(OPERATIONS_DIR, entry))
         if data:
             ops.append(data)
     return jsonify({"operations": ops})

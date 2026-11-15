@@ -6,11 +6,12 @@ PENDING_DIR="$STATE_DIR/pending"
 COMPLETED_DIR="$STATE_DIR/completed"
 INSTANCES_DIR="$STATE_DIR/instances"
 NETWORKS_DIR="$STATE_DIR/networks"
+OPERATIONS_DIR="$STATE_DIR/operations"
 CONTROL_DIR="$STATE_DIR/control"
 HEARTBEAT="$STATE_DIR/agent.json"
 STARTED="$(date -Iseconds)"
 
-mkdir -p "$PENDING_DIR" "$COMPLETED_DIR" "$INSTANCES_DIR" "$NETWORKS_DIR" "$CONTROL_DIR"
+mkdir -p "$PENDING_DIR" "$COMPLETED_DIR" "$INSTANCES_DIR" "$NETWORKS_DIR" "$OPERATIONS_DIR" "$CONTROL_DIR"
 
 log() {
   echo "[$(date -Iseconds)] [gcp-agent] $*"
@@ -43,6 +44,22 @@ _ensure_image() {
     return 0
   fi
   timeout 180 podman pull "$image" >/dev/null 2>&1 || true
+}
+
+update_operation_done() {
+  local op_name="$1"
+  # API returns "operation-<id>" but request id is just <id>
+  local op_file="$STATE_DIR/operations/${op_name}.json"
+  if [ ! -f "$op_file" ]; then
+    op_file="$STATE_DIR/operations/operation-${op_name}.json"
+  fi
+  if [ -f "$op_file" ]; then
+    tmp=$(mktemp)
+    jq '.status = "DONE"' "$op_file" > "$tmp" && mv "$tmp" "$op_file" 2>/dev/null || true
+    log "Operacao $op_name marcada como DONE"
+  else
+    log "AVISO: operacao $op_name nao encontrada em $op_file"
+  fi
 }
 
 process_create_instance() {
@@ -82,6 +99,9 @@ process_create_instance() {
     tmp=$(mktemp)
     jq --arg status "$status" --arg req_id "$req_id" '.status = $status | .id = $req_id' "$state_file" > "$tmp" && mv "$tmp" "$state_file"
   fi
+
+  # Marca operacao como DONE
+  update_operation_done "$req_id"
 }
 
 process_delete_instance() {
@@ -100,6 +120,7 @@ process_delete_instance() {
     rm -f "$state_file"
   fi
   log "Instancia $name deletada."
+  update_operation_done "$req_id"
 }
 
 process_start_instance() {
@@ -108,6 +129,7 @@ process_start_instance() {
   name=$(jq -r '.name' "$req")
   log "Iniciando instancia REAL: $name"
   podman start "gcp-vm-${name}" >/dev/null 2>&1 || true
+  update_operation_done "$(jq -r '.id' "$req")"
 }
 
 process_stop_instance() {
@@ -116,6 +138,7 @@ process_stop_instance() {
   name=$(jq -r '.name' "$req")
   log "Parando instancia REAL: $name"
   podman stop "gcp-vm-${name}" >/dev/null 2>&1 || true
+  update_operation_done "$(jq -r '.id' "$req")"
 }
 
 process_create_gke_cluster() {
@@ -141,6 +164,7 @@ process_create_gke_cluster() {
     jq --arg status "$status" --arg req_id "$req_id" '.status = $status | .id = $req_id' "$state_file" > "$tmp" && mv "$tmp" "$state_file"
   fi
   log "Cluster GKE $name provisionado (rc=$rc)."
+  update_operation_done "$req_id"
 }
 
 process_delete_gke_cluster() {
@@ -149,6 +173,7 @@ process_delete_gke_cluster() {
   name=$(jq -r '.name' "$req")
   log "Deletando cluster GKE REAL: $name"
   podman rm -f "gcp-gke-${name}" >/dev/null 2>&1 || true
+  update_operation_done "$(jq -r '.id' "$req")"
 }
 
 process_create_network() {
@@ -157,6 +182,7 @@ process_create_network() {
   name=$(jq -r '.name' "$req")
   log "Criando rede REAL: $name"
   podman network create "$name" >/dev/null 2>&1 || true
+  update_operation_done "$(jq -r '.id' "$req")"
 }
 
 process_delete_network() {
@@ -165,6 +191,7 @@ process_delete_network() {
   name=$(jq -r '.name' "$req")
   log "Deletando rede REAL: $name"
   podman network rm "$name" >/dev/null 2>&1 || true
+  update_operation_done "$(jq -r '.id' "$req")"
 }
 
 # Garante que a rede gcp-net exista no estado (criada pelo make network-up)
