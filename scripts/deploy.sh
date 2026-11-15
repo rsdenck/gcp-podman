@@ -10,7 +10,7 @@ SUBNET="10.124.20.0/24"
 IP="10.124.20.10"
 PORT="${PORT:-8080}"
 STATE_DIR="${GCP_STATE_DIR:-/var/lib/gcp-sim}"
-AGENT_LOG="${GCP_AGENT_LOG:-/var/log/gcp-agent.log}"
+AGENT_LOG="${GCP_AGENT_LOG:-$STATE_DIR/agent.log}"
 
 up() {
   ./scripts/network.sh create

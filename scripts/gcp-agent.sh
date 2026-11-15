@@ -6,15 +6,43 @@ PENDING_DIR="$STATE_DIR/pending"
 COMPLETED_DIR="$STATE_DIR/completed"
 INSTANCES_DIR="$STATE_DIR/instances"
 NETWORKS_DIR="$STATE_DIR/networks"
+CONTROL_DIR="$STATE_DIR/control"
+HEARTBEAT="$STATE_DIR/agent.json"
+STARTED="$(date -Iseconds)"
 
-mkdir -p "$PENDING_DIR" "$COMPLETED_DIR" "$INSTANCES_DIR" "$NETWORKS_DIR"
+mkdir -p "$PENDING_DIR" "$COMPLETED_DIR" "$INSTANCES_DIR" "$NETWORKS_DIR" "$CONTROL_DIR"
 
 log() {
   echo "[$(date -Iseconds)] [gcp-agent] $*"
 }
 
+_count() {
+  find "$1" -maxdepth 1 -name '*.json' 2>/dev/null | wc -l
+}
+
+write_heartbeat() {
+  local paused="false"
+  [ -f "$CONTROL_DIR/paused" ] && paused="true"
+  jq -n \
+    --arg pid "$$" --arg started "$STARTED" --arg lastSeen "$(date -Iseconds)" \
+    --argjson pending "$(_count "$PENDING_DIR")" \
+    --argjson completed "$(_count "$COMPLETED_DIR")" \
+    --argjson instances "$(_count "$INSTANCES_DIR")" \
+    --argjson paused "$paused" \
+    '{pid:$pid, started:$started, lastSeen:$lastSeen, pending:$pending, completed:$completed, instances:$instances, paused:$paused}' \
+    > "$HEARTBEAT" 2>/dev/null || true
+}
+
 _podman() {
   podman "$@" 2>&1
+}
+
+_ensure_image() {
+  local image="$1"
+  if podman image exists "$image" >/dev/null 2>&1; then
+    return 0
+  fi
+  timeout 180 podman pull "$image" >/dev/null 2>&1 || true
 }
 
 process_create_instance() {
@@ -30,13 +58,16 @@ process_create_instance() {
   log "Criando instancia REAL: $name (image=$image, zone=$zone)"
 
   local container_name="gcp-vm-${name}"
-  local rc out err
+  local rc
   # Baixa a imagem primeiro
-  _podman pull "$image" >/dev/null 2>&1 || true
+  _ensure_image "$image"
+
+  # Remove container anterior com o mesmo nome (idempotente)
+  podman rm -f "$container_name" >/dev/null 2>&1 || true
 
   # Roda o container
-  podman run -d --name "$container_name" --network host "$image" sleep infinity >/dev/null 2>&1
-  rc=$?
+  podman run -d --name "$container_name" --network host "$image" sleep infinity >/dev/null 2>&1 || rc=$?
+  rc=${rc:-0}
   if [ "$rc" -eq 0 ]; then
     status="RUNNING"
     log "Instancia $name criada com sucesso (container: $container_name)"
@@ -71,6 +102,22 @@ process_delete_instance() {
   log "Instancia $name deletada."
 }
 
+process_start_instance() {
+  local req="$1"
+  local name
+  name=$(jq -r '.name' "$req")
+  log "Iniciando instancia REAL: $name"
+  podman start "gcp-vm-${name}" >/dev/null 2>&1 || true
+}
+
+process_stop_instance() {
+  local req="$1"
+  local name
+  name=$(jq -r '.name' "$req")
+  log "Parando instancia REAL: $name"
+  podman stop "gcp-vm-${name}" >/dev/null 2>&1 || true
+}
+
 process_create_gke_cluster() {
   local req="$1"
   local name location project req_id
@@ -81,14 +128,43 @@ process_create_gke_cluster() {
 
   log "Criando cluster GKE REAL: $name (location=$location)"
   local container_name="gcp-gke-${name}"
-  podman run -d --name "$container_name" --network host --label gcp-service=gke gcr.io/google-containers/pause:3.6 sleep infinity >/dev/null 2>&1 || true
+  local rc
+  podman rm -f "$container_name" >/dev/null 2>&1 || true
+  podman run -d --name "$container_name" --network host --label gcp-service=gke gcr.io/google-containers/pause:3.6 sleep infinity >/dev/null 2>&1 || rc=$?
+  rc=${rc:-0}
 
   local state_file="$INSTANCES_DIR/${name}.json"
   if [ -f "$state_file" ]; then
+    local status="RUNNING"
+    if [ "$rc" -ne 0 ]; then status="FAILED"; fi
     tmp=$(mktemp)
-    jq --arg req_id "$req_id" '.status = "RUNNING" | .id = $req_id' "$state_file" > "$tmp" && mv "$tmp" "$state_file"
+    jq --arg status "$status" --arg req_id "$req_id" '.status = $status | .id = $req_id' "$state_file" > "$tmp" && mv "$tmp" "$state_file"
   fi
-  log "Cluster GKE $name provisionado."
+  log "Cluster GKE $name provisionado (rc=$rc)."
+}
+
+process_delete_gke_cluster() {
+  local req="$1"
+  local name
+  name=$(jq -r '.name' "$req")
+  log "Deletando cluster GKE REAL: $name"
+  podman rm -f "gcp-gke-${name}" >/dev/null 2>&1 || true
+}
+
+process_create_network() {
+  local req="$1"
+  local name
+  name=$(jq -r '.name' "$req")
+  log "Criando rede REAL: $name"
+  podman network create "$name" >/dev/null 2>&1 || true
+}
+
+process_delete_network() {
+  local req="$1"
+  local name
+  name=$(jq -r '.name' "$req")
+  log "Deletando rede REAL: $name"
+  podman network rm "$name" >/dev/null 2>&1 || true
 }
 
 # Garante que a rede gcp-net exista no estado (criada pelo make network-up)
@@ -114,6 +190,11 @@ main() {
   ensure_gcp_net_state
 
   while true; do
+    write_heartbeat
+    if [ -f "$CONTROL_DIR/paused" ]; then
+      sleep 5
+      continue
+    fi
     for req in "$PENDING_DIR"/*.json; do
       [ -e "$req" ] || continue
       local action
@@ -122,12 +203,18 @@ main() {
       case "$action" in
         create_instance) process_create_instance "$req" ;;
         delete_instance) process_delete_instance "$req" ;;
+        start_instance) process_start_instance "$req" ;;
+        stop_instance) process_stop_instance "$req" ;;
         create_gke_cluster) process_create_gke_cluster "$req" ;;
+        delete_gke_cluster) process_delete_gke_cluster "$req" ;;
+        create_network) process_create_network "$req" ;;
+        delete_network) process_delete_network "$req" ;;
         *) log "Acao desconhecida: $action" ;;
       esac
 
       mv "$req" "$COMPLETED_DIR/"
     done
+    write_heartbeat
     sleep 5
   done
 }
