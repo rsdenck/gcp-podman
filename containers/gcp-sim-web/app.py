@@ -1167,7 +1167,7 @@ GCP_SERVICES = [
      "subLinks": ["VM Instances", "Instance Templates", "Machine Images", "Disks & Snapshots"]},
     {"id": "gke", "name": "Kubernetes Engine (GKE)", "category": "Compute", "icon": "hub",
      "color": "#1a73e8", "tagline": "Enterprise-grade managed Kubernetes with Autopilot and Standard modes.",
-     "subLinks": ["Clusters", "Workloads", "Services & Ingress", "Fleet Management"]},
+     "subLinks": ["Clusters", "Workloads", "Services & Ingress", "Config", "Storage", "Network", "Security", "Node pools", "Backup for GKE", "Fleet Management", "Config Sync", "Release channels", "Observability", "Autopilot", "Marketplace", "Helm releases", "Upgrades", "Nodes", "Logs"]},
     {"id": "cloudrun", "name": "Cloud Run", "category": "Compute", "icon": "rocket_launch",
      "color": "#1a73e8", "tagline": "Fully managed serverless platform for containerized apps and jobs that scale to zero.",
      "subLinks": ["Services", "Jobs", "Worker Pools", "Integrations"]},
